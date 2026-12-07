@@ -1,0 +1,4040 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover"/>
+    <title>HITACHI Warehouse Manager</title>
+    <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+    <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "primary": "#b7000c",
+                        "surface": "var(--bg-surface)",
+                        "background": "var(--bg-body)",
+                        "border": "var(--border-color)",
+                        "text-main": "var(--text-main)",
+                        "text-muted": "var(--text-muted)"
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+:root {
+    --bg-surface: #ffffff;
+    --bg-body: #f8f9fa;
+    --border-color: #e5e7eb;
+    --text-main: #1b1c1c;
+    --text-muted: #6b7280;
+    --rack-metal: #475569;
+    --rack-metal-dark: #334155;
+    --rack-beam: #cbd5e1;
+}
+
+html.dark {
+    --bg-surface: #1e293b;
+    --bg-body: #0f172a;
+    --border-color: #334155;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --rack-metal: #64748b;
+    --rack-metal-dark: #475569;
+    --rack-beam: #475569;
+}
+
+body {
+    font-family: 'Inter', 'Malgun Gothic', -apple-system, BlinkMacSystemFont, sans-serif;
+    background-color: var(--bg-body);
+    color: var(--text-main);
+    min-height: 100vh;
+    min-height: 100dvh;
+    transition: background-color 0.25s ease, color 0.25s ease;
+    overscroll-behavior-y: contain;
+}
+
+@media (max-width: 767px) {
+    input, select, textarea {
+        font-size: 16px !important;
+    }
+}
+
+button, a, .rack-shelf-card, .pin-key, .rack-pill {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.qty-num {
+    font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+.no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+.safe-top {
+    padding-top: env(safe-area-inset-top);
+}
+.safe-bottom {
+    padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* ===== 🧭 사이드바 레이아웃 (Team Scheduler 통일 스타일) ===== */
+#sidebar {
+    transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 16px;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: -0.1px;
+    color: var(--text-muted);
+    background: transparent;
+    text-align: left;
+    border-left: 3px solid transparent;
+    cursor: pointer;
+    position: relative;
+    transition: background-color .13s, color .13s, border-color .13s;
+}
+.nav-item:hover {
+    background: var(--bg-body);
+    color: var(--text-main);
+}
+.nav-item.active {
+    color: #b7000c;
+    background: rgba(183, 0, 12, 0.06);
+    border-left-color: #b7000c;
+}
+html.dark .nav-item.active {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.12);
+    border-left-color: #f87171;
+}
+.nav-item .material-symbols-outlined {
+    font-size: 18px;
+    flex-shrink: 0;
+}
+.nav-section {
+    padding: 11px 16px 4px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.7px;
+    color: var(--text-muted);
+    opacity: 0.6;
+    text-transform: uppercase;
+}
+.nav-divider {
+    height: 1px;
+    background: var(--border-color);
+    margin: 4px 0;
+}
+.search-shortcut {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid var(--border-color);
+    background: var(--bg-body);
+    color: var(--text-muted);
+}
+
+/* ===== 🏗️ 3단 랙 물리적 시각화 프레임 ===== */
+.rack-frame {
+    position: relative;
+    background: linear-gradient(180deg, rgba(148, 163, 184, 0.08) 0%, rgba(148, 163, 184, 0.03) 100%);
+    border-left: 8px solid var(--rack-metal);
+    border-right: 8px solid var(--rack-metal);
+    border-top: 6px solid var(--rack-metal-dark);
+    border-bottom: 10px solid var(--rack-metal-dark);
+    border-radius: 14px;
+    padding: 10px 10px;
+    box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.05), 0 6px 20px rgba(0, 0, 0, 0.06);
+}
+html.dark .rack-frame {
+    background: linear-gradient(180deg, rgba(30, 41, 59, 0.7) 0%, rgba(15, 23, 42, 0.6) 100%);
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* 기둥 볼트/타공 디테일 */
+.rack-frame::before,
+.rack-frame::after {
+    content: "";
+    position: absolute;
+    top: 10px;
+    bottom: 10px;
+    width: 3px;
+    background-image: radial-gradient(circle, rgba(255, 255, 255, 0.55) 1px, transparent 1.2px);
+    background-size: 3px 18px;
+    pointer-events: none;
+}
+.rack-frame::before {
+    left: -6px;
+}
+.rack-frame::after {
+    right: -6px;
+}
+
+.rack-shelf-slot {
+    position: relative;
+    padding-bottom: 5px;
+    margin-bottom: 9px;
+}
+.rack-shelf-slot:last-child {
+    margin-bottom: 0;
+}
+
+/* 선반 하단 철제 빔 */
+.rack-shelf-beam {
+    height: 6px;
+    margin: 0 -10px;
+    background: linear-gradient(180deg, #94a3b8 0%, #64748b 100%);
+    border-top: 1px solid rgba(255, 255, 255, 0.35);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.25);
+    border-radius: 2px;
+}
+html.dark .rack-shelf-beam {
+    background: linear-gradient(180deg, #64748b 0%, #334155 100%);
+}
+
+.rack-shelf-card {
+    background: var(--bg-surface);
+    border: 1.5px solid var(--border-color);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: transform 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+.rack-shelf-card:hover {
+    border-color: #b7000c;
+    box-shadow: 0 4px 14px rgba(183, 0, 12, 0.1);
+}
+.rack-shelf-card:active {
+    transform: scale(0.985);
+}
+
+/* ===== 🔢 한 손 터치 수량 스테퍼 & 버튼 ===== */
+.stepper-btn {
+    min-width: 44px;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-weight: 800;
+    transition: transform 0.1s ease, background-color 0.12s ease;
+}
+.stepper-btn:active {
+    transform: scale(0.93);
+}
+
+/* ===== 🔐 PIN 잠금 화면 ===== */
+.pin-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 9999px;
+    border: 2px solid var(--border-color);
+    background: transparent;
+    transition: all 0.15s ease;
+}
+.pin-dot.filled {
+    background: #b7000c;
+    border-color: #b7000c;
+    transform: scale(1.12);
+}
+.pin-key {
+    height: 58px;
+    border-radius: 14px;
+    font-size: 22px;
+    font-weight: 800;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.1s ease, background-color 0.12s ease;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.pin-key:active {
+    transform: scale(0.94);
+    background: rgba(183, 0, 12, 0.08);
+    border-color: #b7000c;
+}
+@keyframes pinShake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-8px); }
+    40% { transform: translateX(8px); }
+    60% { transform: translateX(-6px); }
+    80% { transform: translateX(6px); }
+}
+.pin-shake {
+    animation: pinShake 0.36s ease-in-out;
+}
+
+/* ===== 📱 바텀 시트 / 모달 애니메이션 ===== */
+@keyframes slideUp {
+    from { transform: translateY(24px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+}
+.bottom-sheet {
+    animation: slideUp 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* ===== 🏷️ 랙 칩 / 상태 뱃지 ===== */
+.rack-pill {
+    min-width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    font-weight: 900;
+    font-size: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 1.5px solid var(--border-color);
+    background: var(--bg-surface);
+    color: var(--text-main);
+    transition: all 0.14s ease;
+    position: relative;
+}
+.rack-pill.active {
+    background: #b7000c;
+    border-color: #b7000c;
+    color: #ffffff;
+    box-shadow: 0 4px 12px rgba(183, 0, 12, 0.28);
+}
+
+.dash-kpi {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 13px 15px;
+}
+
+.mobile-tab-btn {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 6px 2px;
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-muted);
+    transition: color 0.14s ease;
+}
+.mobile-tab-btn.active {
+    color: #b7000c;
+}
+html.dark .mobile-tab-btn.active {
+    color: #f87171;
+}
+    </style>
+</head>
+<body class="flex min-h-[100dvh] bg-background text-text-main">
+
+<!-- 🔐 팀 공용 PIN 잠금 오버레이 -->
+<div id="pin-lock-screen" class="fixed inset-0 z-[200] bg-background flex flex-col items-center justify-center p-5 safe-top safe-bottom">
+    <div class="w-full max-w-xs flex flex-col items-center">
+        <div class="text-center mb-5">
+            <span class="text-[28px] font-black tracking-tighter text-primary leading-none block">HITACHI</span>
+            <p class="text-[11px] font-extrabold tracking-[0.8px] text-text-muted mt-1.5 uppercase">평가4부 창고 자재관리</p>
+        </div>
+
+        <div id="pin-demo-badge" class="hidden mb-4 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-[11px] font-bold flex items-center gap-1.5">
+            <span class="material-symbols-outlined text-[15px]">science</span>
+            <span>로컬 데모 모드 · 기본 PIN: 1234</span>
+        </div>
+
+        <p id="pin-prompt-msg" class="text-sm font-bold text-text-main mb-4">팀 공용 PIN 번호를 입력하세요</p>
+
+        <div id="pin-dots-row" class="flex items-center justify-center gap-3.5 mb-3 h-6">
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+            <span class="pin-dot"></span>
+        </div>
+
+        <p id="pin-error-msg" class="text-xs font-bold text-red-600 dark:text-red-400 h-5 mb-3 text-center"></p>
+
+        <!-- 3x4 대형 터치 숫자 키패드 -->
+        <div class="grid grid-cols-3 gap-2.5 w-full mb-4">
+            <button type="button" class="pin-key" onclick="pinKeyPress('1')">1</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('2')">2</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('3')">3</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('4')">4</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('5')">5</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('6')">6</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('7')">7</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('8')">8</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('9')">9</button>
+            <button type="button" class="pin-key text-sm font-extrabold text-text-muted" onclick="pinClear()">초기화</button>
+            <button type="button" class="pin-key" onclick="pinKeyPress('0')">0</button>
+            <button type="button" class="pin-key text-text-muted" onclick="pinBackspace()" aria-label="지우기">
+                <span class="material-symbols-outlined text-[22px]">backspace</span>
+            </button>
+        </div>
+
+        <button id="pin-submit-btn" type="button" onclick="verifyAndUnlockPin()" class="w-full py-3 rounded-xl bg-primary hover:bg-red-700 text-white font-black text-sm shadow-md transition-colors flex items-center justify-center gap-2">
+            <span class="material-symbols-outlined text-[18px]">lock_open</span>
+            <span>잠금 해제</span>
+        </button>
+
+        <button type="button" onclick="openQuickScriptUrlModal()" class="mt-4 text-xs font-bold text-text-muted hover:text-primary flex items-center gap-1 py-1.5 px-3 rounded-lg hover:bg-surface">
+            <span class="material-symbols-outlined text-[15px]">link</span>
+            <span id="pin-server-status-label">Google Apps Script 서버 URL 연결</span>
+        </button>
+    </div>
+</div>
+
+<!-- 🧭 모바일 사이드바 백드롭 -->
+<div id="sidebar-backdrop" class="fixed inset-0 bg-black/45 hidden z-[60] md:hidden backdrop-blur-[2px]" onclick="toggleSidebar(false)"></div>
+
+<!-- 🧭 PC 좌측 사이드바 (Team Scheduler 통일 레이아웃) -->
+<aside id="sidebar" class="fixed md:sticky top-0 left-0 h-[100dvh] w-[232px] flex-shrink-0 bg-surface border-r border-border z-[65] flex flex-col -translate-x-full md:translate-x-0">
+    <div class="px-[18px] py-4 border-b border-border flex-shrink-0">
+        <div class="flex items-center justify-between">
+            <span class="text-[22px] font-black tracking-tighter text-primary leading-none">HITACHI</span>
+            <button type="button" onclick="toggleSidebar(false)" class="md:hidden text-text-muted hover:text-red-500 -mr-1">
+                <span class="material-symbols-outlined text-[20px]">close</span>
+            </button>
+        </div>
+        <p class="text-[9.5px] font-bold text-text-muted tracking-[0.5px] mt-1.5">평가4부 WAREHOUSE</p>
+    </div>
+
+    <nav class="flex-1 overflow-y-auto py-2 no-scrollbar">
+        <div class="px-3 py-1.5">
+            <button type="button" onclick="switchView('search'); toggleSidebar(false);" class="w-full flex items-center justify-between px-3 py-2 bg-background hover:bg-gray-200/60 dark:hover:bg-gray-800/80 border border-border rounded-lg text-text-muted text-[11.5px] font-bold transition-all shadow-sm">
+                <span class="flex items-center gap-2">
+                    <span class="material-symbols-outlined text-[17px] text-primary">search</span>
+                    <span>자재 통합 검색</span>
+                </span>
+                <span class="search-shortcut hidden md:inline">Ctrl+K</span>
+            </button>
+        </div>
+
+        <div class="nav-section">창고 현장</div>
+        <button type="button" data-nav="rack" class="nav-item active" onclick="switchView('rack'); toggleSidebar(false);">
+            <span class="material-symbols-outlined">shelves</span> 3단 랙 뷰
+        </button>
+        <button type="button" data-nav="overview" class="nav-item" onclick="switchView('overview'); toggleSidebar(false);">
+            <span class="material-symbols-outlined">grid_view</span> 전체 창고 맵
+        </button>
+        <button type="button" data-nav="search" class="nav-item" onclick="switchView('search'); toggleSidebar(false);">
+            <span class="material-symbols-outlined">manage_search</span> 자재 검색
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section">입출고 & 등록</div>
+        <button type="button" data-nav="history" class="nav-item" onclick="switchView('history'); toggleSidebar(false);">
+            <span class="material-symbols-outlined">history</span> 입출고 이력
+        </button>
+        <button type="button" class="nav-item" onclick="openAddItemModal(); toggleSidebar(false);">
+            <span class="material-symbols-outlined text-primary">add_circle</span> 신규 자재 등록
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section">도구 & 연동</div>
+        <button type="button" class="nav-item" onclick="openImportModal(); toggleSidebar(false);">
+            <span class="material-symbols-outlined">upload_file</span> 엑셀 가져오기
+        </button>
+        <button type="button" class="nav-item" onclick="exportInventoryCsv(); toggleSidebar(false);">
+            <span class="material-symbols-outlined">download</span> 재고 CSV 내보내기
+        </button>
+        <button type="button" class="nav-item" onclick="openNfcHelperModal(); toggleSidebar(false);">
+            <span class="material-symbols-outlined">nfc</span> NFC URL 도우미
+        </button>
+        <button type="button" data-nav="settings" class="nav-item" onclick="switchView('settings'); toggleSidebar(false);">
+            <span class="material-symbols-outlined">settings</span> 설정
+        </button>
+
+        <div class="nav-divider"></div>
+        <div class="nav-section">연동</div>
+        <a href="https://jaking-ku.github.io/Team_schedule/" target="_blank" rel="noopener noreferrer" class="nav-item">
+            <span class="material-symbols-outlined text-primary">calendar_month</span> TEAM SCHEDULE
+            <span class="material-symbols-outlined text-[13px] ml-auto opacity-60">open_in_new</span>
+        </a>
+    </nav>
+
+    <div class="border-t border-border py-2 flex-shrink-0">
+        <button type="button" class="nav-item" onclick="toggleDarkMode()">
+            <span class="material-symbols-outlined">dark_mode</span> DARK MODE
+        </button>
+        <button type="button" class="nav-item" onclick="openWorkerQuickModal(); toggleSidebar(false);">
+            <span class="material-symbols-outlined">account_circle</span>
+            <span id="sidebar-worker-name" class="truncate">작업자 선택</span>
+        </button>
+        <button type="button" class="nav-item" onclick="manualSyncAll()">
+            <span class="material-symbols-outlined">sync</span> SYNC
+        </button>
+        <button type="button" class="nav-item text-amber-600 dark:text-amber-400" onclick="lockWarehouseApp()">
+            <span class="material-symbols-outlined">lock</span> 앱 잠금
+        </button>
+        <div class="px-[18px] pt-1 pb-1">
+            <span class="cloud-sync-badge text-[10px] text-text-muted flex items-center gap-1 font-bold">
+                <span class="material-symbols-outlined text-[13px]">cloud_done</span> 준비됨
+            </span>
+        </div>
+    </div>
+</aside>
+
+<!-- 본문 래퍼 -->
+<div class="flex-1 flex flex-col min-w-0">
+
+    <!-- 📱 모바일 상단 헤더 -->
+    <header class="md:hidden sticky top-0 z-40 bg-surface border-b border-border px-2.5 h-14 flex items-center justify-between flex-shrink-0 safe-top">
+        <div class="flex items-center gap-1.5 min-w-0">
+            <button type="button" onclick="toggleSidebar(true)" class="p-2 text-text-main rounded-lg active:bg-background" aria-label="메뉴">
+                <span class="material-symbols-outlined text-[24px]">menu</span>
+            </button>
+            <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-base font-black tracking-tighter text-primary">HITACHI</span>
+                <span id="mobile-header-loc" class="px-2 py-0.5 rounded-md bg-primary/10 text-primary text-[11px] font-black truncate">RACK A</span>
+            </div>
+        </div>
+        <div class="flex items-center gap-1">
+            <button type="button" onclick="manualSyncAll()" class="p-2 text-text-muted hover:text-primary rounded-lg" title="동기화">
+                <span id="mobile-sync-icon" class="material-symbols-outlined text-[20px]">sync</span>
+            </button>
+            <button type="button" onclick="toggleDarkMode()" class="p-2 text-text-muted hover:text-primary rounded-lg" title="다크 모드">
+                <span class="material-symbols-outlined text-[20px]">dark_mode</span>
+            </button>
+            <button type="button" onclick="openWorkerQuickModal()" class="ml-0.5 px-2.5 py-1 rounded-full bg-background border border-border text-[11px] font-extrabold text-text-main flex items-center gap-1 max-w-[92px]">
+                <span class="material-symbols-outlined text-[14px] text-primary">person</span>
+                <span id="mobile-worker-chip" class="truncate">작업자</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 🧪 데모 모드 안내 배너 (SCRIPT_URL 미설정 시에만 표시) -->
+    <div id="demo-mode-banner" class="hidden bg-amber-50 dark:bg-amber-950/40 border-b border-amber-200 dark:border-amber-800/60 px-3 md:px-6 py-2 flex items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-amber-800 dark:text-amber-200 font-bold min-w-0">
+            <span class="material-symbols-outlined text-[17px] flex-shrink-0 text-amber-600 dark:text-amber-400">science</span>
+            <span class="truncate">현재 로컬 데모 모드입니다 (샘플 33개 품목이 기기에 저장됨 · 실사용 시 설정에서 Google Apps Script URL을 연결하세요)</span>
+        </div>
+        <button type="button" onclick="switchView('settings')" class="flex-shrink-0 px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white text-[11px] font-extrabold">
+            URL 연결
+        </button>
+    </div>
+
+    <!-- 메인 컨텐츠 영역 -->
+    <main class="flex-1 w-full max-w-5xl mx-auto p-3 md:p-6 pb-28 md:pb-24 min-w-0">
+
+        <!-- 1️⃣ 3단 랙 뷰 (#view-rack) -->
+        <section id="view-rack" class="space-y-3.5">
+            <!-- A~F 랙 빠른 전환 바 -->
+            <div class="bg-surface border border-border rounded-2xl p-2.5 shadow-sm">
+                <div class="flex items-center justify-between mb-2 px-1">
+                    <span class="text-[11px] font-extrabold text-text-muted flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px] text-primary">nfc</span>
+                        <span>창고 선반 선택 (A ~ F)</span>
+                    </span>
+                    <button type="button" onclick="openAddItemModal(whState.activeRack, whState.activeFloor || 1)" class="text-[11px] font-extrabold text-primary hover:underline flex items-center gap-0.5">
+                        <span class="material-symbols-outlined text-[15px]">add_circle</span>
+                        <span>품목 등록</span>
+                    </button>
+                </div>
+                <div id="rack-switcher" class="grid grid-cols-6 gap-1.5 md:gap-2"></div>
+            </div>
+
+            <!-- 출고 / 입고 모드 전환 & 랙 액션 바 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-surface border border-border rounded-2xl p-2.5 shadow-sm">
+                <div class="inline-flex p-1 rounded-xl bg-background border border-border">
+                    <button id="mode-btn-out" type="button" onclick="setActionMode('OUT')" class="px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 bg-primary text-white shadow-sm">
+                        <span class="material-symbols-outlined text-[16px]">output</span>
+                        <span>출고</span>
+                    </button>
+                    <button id="mode-btn-in" type="button" onclick="setActionMode('IN')" class="px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 text-text-muted">
+                        <span class="material-symbols-outlined text-[16px]">input</span>
+                        <span>입고 / 반납</span>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button id="toggle-all-floors-btn" type="button" onclick="toggleShowAllFloors()" class="px-3 py-1.5 rounded-xl border border-border bg-background hover:bg-surface text-xs font-bold text-text-main flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">unfold_more</span>
+                        <span>전체 층 보기</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3단 랙 시각화 영역 -->
+            <div id="rack-visual-container"></div>
+
+            <!-- 층 입장 시 / 전체 층 펼침 시 품목 리스트 영역 -->
+            <div id="floor-items-container" class="hidden space-y-3"></div>
+        </section>
+
+        <!-- 2️⃣ 자재 통합 검색 뷰 (#view-search) -->
+        <section id="view-search" class="hidden space-y-3.5">
+            <div class="bg-surface border border-border rounded-2xl p-3 shadow-sm sticky top-14 md:top-2 z-20 space-y-2.5">
+                <div class="relative">
+                    <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-text-muted text-[20px]">search</span>
+                    <input id="search-input" type="search" oninput="renderSearchView()" placeholder="품목명, 용도, 위치(예: A-2) 검색..." class="w-full pl-10 pr-10 py-2.5 rounded-xl bg-background border border-border text-sm font-bold text-text-main focus:ring-2 focus:ring-primary/30 focus:border-primary"/>
+                    <button type="button" onclick="document.getElementById('search-input').value=''; renderSearchView();" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-text-muted hover:text-text-main p-1">
+                        <span class="material-symbols-outlined text-[18px]">close</span>
+                    </button>
+                </div>
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" data-search-filter="all" onclick="setSearchFilter('all')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white">전체</button>
+                    <button type="button" data-search-filter="low" onclick="setSearchFilter('low')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">재고 부족</button>
+                    <button type="button" data-search-filter="planned" onclick="setSearchFilter('planned')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">출고 예정일 등록</button>
+                </div>
+            </div>
+            <div id="search-results-container" class="space-y-2"></div>
+        </section>
+
+        <!-- 3️⃣ 전체 창고 맵 뷰 (#view-overview) -->
+        <section id="view-overview" class="hidden space-y-4">
+            <div id="overview-kpis" class="grid grid-cols-2 md:grid-cols-4 gap-2.5"></div>
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-surface border border-border rounded-2xl p-3 shadow-sm">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" data-ov-filter="all" onclick="setOverviewFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-white">전체 품목</button>
+                    <button type="button" data-ov-filter="low" onclick="setOverviewFilter('low')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">부족 경고</button>
+                    <button type="button" data-ov-filter="planned" onclick="setOverviewFilter('planned')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">출고 예정</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button type="button" id="ov-mode-map" onclick="setOverviewDisplayMode('map')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-primary/10 text-primary border border-primary/20">랙 맵</button>
+                    <button type="button" id="ov-mode-table" onclick="setOverviewDisplayMode('table')" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-background text-text-muted border border-border">목록 표</button>
+                    <button type="button" onclick="exportInventoryCsv()" class="px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-background text-text-main border border-border flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[15px]">download</span>CSV
+                    </button>
+                </div>
+            </div>
+            <div id="overview-map-container"></div>
+        </section>
+
+        <!-- 4️⃣ 입출고 이력 뷰 (#view-history) -->
+        <section id="view-history" class="hidden space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-surface border border-border rounded-2xl p-3 shadow-sm">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                    <button type="button" data-hist-filter="ALL" onclick="setHistoryFilter('ALL')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-white">전체</button>
+                    <button type="button" data-hist-filter="OUT" onclick="setHistoryFilter('OUT')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">출고</button>
+                    <button type="button" data-hist-filter="IN" onclick="setHistoryFilter('IN')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">입고</button>
+                    <button type="button" data-hist-filter="MOVE" onclick="setHistoryFilter('MOVE')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">이동</button>
+                    <button type="button" data-hist-filter="ADJUST" onclick="setHistoryFilter('ADJUST')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">실사</button>
+                    <button type="button" data-hist-filter="MANAGE" onclick="setHistoryFilter('MANAGE')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">등록/수정</button>
+                </div>
+                <button type="button" onclick="exportHistoryCsv()" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-background text-text-main border border-border flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[15px]">download</span>이력 CSV
+                </button>
+            </div>
+            <div id="history-list-container" class="space-y-2"></div>
+        </section>
+
+        <!-- 5️⃣ 설정 및 데이터 연동 뷰 (#view-settings) -->
+        <section id="view-settings" class="hidden space-y-4">
+            <!-- Google Apps Script 연결 -->
+            <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm space-y-3">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-sm font-black flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">cloud_sync</span>
+                        <span>Google Apps Script 실시간 연동</span>
+                    </h3>
+                    <span id="settings-conn-badge" class="text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300">데모 모드</span>
+                </div>
+                <p class="text-xs text-text-muted leading-relaxed">새 Google 스프레드시트의 Apps Script 웹 앱 URL(<code class="text-[11px]">https://script.google.com/macros/s/.../exec</code>)을 입력하면 모든 팀원의 아이폰과 PC가 실시간으로 동기화됩니다.</p>
+                <input id="settings-script-url" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-xs font-mono"/>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="saveSettingsScriptUrl()" class="px-4 py-2 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black">URL 저장 및 연결</button>
+                    <button type="button" onclick="clearSettingsScriptUrl()" class="px-3.5 py-2 rounded-xl bg-background border border-border text-xs font-bold text-text-muted">연결 해제 (데모 전환)</button>
+                </div>
+            </div>
+
+            <!-- 엑셀 이관 & NFC URL 도우미 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm space-y-2.5">
+                    <h3 class="text-sm font-black flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">table_view</span>
+                        <span>엑셀 일괄 가져오기 / 내보내기</span>
+                    </h3>
+                    <p class="text-xs text-text-muted">기존 엑셀 33개 품목을 복사 붙여넣기하거나 CSV 파일로 한 번에 업로드하고 백업합니다.</p>
+                    <div class="flex flex-wrap gap-2 pt-1">
+                        <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-black flex items-center gap-1">
+                            <span class="material-symbols-outlined text-[16px]">upload_file</span>엑셀 가져오기
+                        </button>
+                        <button type="button" onclick="exportInventoryCsv()" class="px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold">재고 CSV</button>
+                        <button type="button" onclick="exportHistoryCsv()" class="px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold">이력 CSV</button>
+                    </div>
+                </div>
+
+                <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm space-y-2.5">
+                    <h3 class="text-sm font-black flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">nfc</span>
+                        <span>NFC 스티커 URL 생성 도우미</span>
+                    </h3>
+                    <p class="text-xs text-text-muted">A~F 각 랙에 부착할 항금속 NFC 스티커용 딥링크 주소를 한 번에 복사합니다.</p>
+                    <div class="pt-1">
+                        <button type="button" onclick="openNfcHelperModal()" class="px-3.5 py-2 rounded-xl bg-slate-900 dark:bg-slate-700 text-white text-xs font-black flex items-center gap-1.5">
+                            <span class="material-symbols-outlined text-[16px]">content_copy</span>NFC URL 목록 열기
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 팀원 / 사유 / 층 순서 설정 -->
+            <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm space-y-3">
+                <h3 class="text-sm font-black flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+                    <span>창고 운영 설정</span>
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-text-muted mb-1">작업자(팀원) 목록 (쉼표로 구분)</label>
+                        <input id="settings-team-members" type="text" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold" placeholder="김담당, 이담당, 박담당"/>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-text-muted mb-1">출고/입고 사유 프리셋 (쉼표로 구분)</label>
+                        <input id="settings-reason-presets" type="text" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold" placeholder="PM 작업, 설비 수리, 셋업"/>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-text-muted mb-1.5">3단 랙 화면 표시 순서</label>
+                    <div class="inline-flex p-1 rounded-xl bg-background border border-border">
+                        <button id="floor-order-desc" type="button" onclick="setFloorOrderPreference('desc')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-primary text-white">실제 선반 순 (위 3층 → 아래 1층)</button>
+                        <button id="floor-order-asc" type="button" onclick="setFloorOrderPreference('asc')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-text-muted">번호 순 (위 1층 → 아래 3층)</button>
+                    </div>
+                </div>
+                <div class="pt-1">
+                    <button type="button" onclick="saveSettingsConfig()" class="px-4 py-2 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black">운영 설정 저장</button>
+                </div>
+            </div>
+
+            <!-- 공용 PIN 변경 & 데모 초기화 -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div class="bg-surface border border-border rounded-2xl p-4 shadow-sm space-y-2.5">
+                    <h3 class="text-sm font-black flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-primary text-[20px]">pin</span>
+                        <span>팀 공용 PIN 변경</span>
+                    </h3>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input id="settings-cur-pin" type="password" inputmode="numeric" maxlength="8" placeholder="현재 PIN" class="px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+                        <input id="settings-new-pin" type="password" inputmode="numeric" maxlength="8" placeholder="새 PIN (숫자 4~8자리)" class="px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+                    </div>
+                    <button type="button" onclick="saveSettingsPin()" class="px-4 py-2 rounded-xl bg-slate-800 dark:bg-slate-600 text-white text-xs font-black">PIN 변경</button>
+                </div>
+
+                <div id="settings-demo-reset-card" class="bg-surface border border-border rounded-2xl p-4 shadow-sm space-y-2.5">
+                    <h3 class="text-sm font-black flex items-center gap-1.5">
+                        <span class="material-symbols-outlined text-amber-500 text-[20px]">restart_alt</span>
+                        <span>로컬 데모 데이터 관리</span>
+                    </h3>
+                    <p class="text-xs text-text-muted">테스트 중 변경한 샘플 재고와 이력을 초기 33개 품목 상태로 되돌립니다.</p>
+                    <button type="button" onclick="resetDemoDatabase()" class="px-3.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-700 dark:text-amber-300 border border-amber-500/30 text-xs font-black">샘플 33개 재고 초기화</button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- 🛒 플로팅 출고/입고 트레이 바 -->
+<div id="floating-tray-bar" class="hidden fixed left-3 right-3 md:left-[252px] md:right-6 bottom-[70px] md:bottom-5 z-40">
+    <div class="max-w-3xl mx-auto bg-slate-900 dark:bg-slate-800 text-white rounded-2xl shadow-2xl border border-white/10 p-3 flex items-center justify-between gap-3 bottom-sheet">
+        <div class="min-w-0">
+            <div class="flex items-center gap-1.5">
+                <span id="tray-mode-badge" class="px-2 py-0.5 rounded-md bg-primary text-[10px] font-black">출고 대기</span>
+                <span id="tray-summary-text" class="text-sm font-black truncate">0종 0개</span>
+            </div>
+            <p id="tray-items-preview" class="text-[11px] text-slate-300 truncate mt-0.5"></p>
+        </div>
+        <div class="flex items-center gap-1.5 flex-shrink-0">
+            <button type="button" onclick="clearTray()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold">비우기</button>
+            <button type="button" onclick="openTrayConfirmModal()" class="px-4 py-2 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black shadow-md flex items-center gap-1">
+                <span>확정하기</span>
+                <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 📱 모바일 하단 네비게이션 탭 바 -->
+<nav id="mobile-bottom-nav" class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-surface border-t border-border flex items-stretch h-[58px] safe-bottom">
+    <button type="button" data-mnav="rack" class="mobile-tab-btn active" onclick="switchView('rack')">
+        <span class="material-symbols-outlined text-[22px]">shelves</span>
+        <span>3단 랙</span>
+    </button>
+    <button type="button" data-mnav="search" class="mobile-tab-btn" onclick="switchView('search')">
+        <span class="material-symbols-outlined text-[22px]">search</span>
+        <span>검색</span>
+    </button>
+    <button type="button" data-mnav="overview" class="mobile-tab-btn" onclick="switchView('overview')">
+        <span class="material-symbols-outlined text-[22px]">grid_view</span>
+        <span>전체맵</span>
+    </button>
+    <button type="button" data-mnav="history" class="mobile-tab-btn" onclick="switchView('history')">
+        <span class="material-symbols-outlined text-[22px]">history</span>
+        <span>이력</span>
+    </button>
+    <button type="button" data-mnav="settings" class="mobile-tab-btn" onclick="switchView('settings')">
+        <span class="material-symbols-outlined text-[22px]">settings</span>
+        <span>설정</span>
+    </button>
+</nav>
+
+<!-- ✅ 모달 1: 출고/입고 최종 확정 바텀 시트 (#tray-confirm-modal) -->
+<div id="tray-confirm-modal" class="fixed inset-0 bg-black/55 hidden z-[100] flex items-end md:items-center justify-center p-0 md:p-4 backdrop-blur-xs">
+    <div class="bg-surface w-full md:max-w-lg rounded-t-3xl md:rounded-2xl border border-border shadow-2xl max-h-[88dvh] flex flex-col overflow-hidden bottom-sheet safe-bottom">
+        <div class="px-5 py-4 border-b border-border flex items-center justify-between flex-shrink-0">
+            <h3 id="tray-modal-title" class="text-base font-black flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">fact_check</span>
+                <span>출고 확정</span>
+            </h3>
+            <button type="button" onclick="closeTrayConfirmModal()" class="p-1 text-text-muted hover:text-red-500">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <div class="p-4 overflow-y-auto space-y-4 flex-1">
+            <!-- 품목별 전/후 미리보기 -->
+            <div>
+                <p class="text-[11px] font-extrabold text-text-muted mb-2">처리 품목 목록</p>
+                <div id="tray-confirm-items" class="space-y-2"></div>
+            </div>
+
+            <!-- 작업자 원터치 선택 -->
+            <div>
+                <p class="text-[11px] font-extrabold text-text-muted mb-2">작업자 (최초 선택 후 기기에 기억됨)</p>
+                <div id="tray-worker-chips" class="flex flex-wrap gap-1.5"></div>
+                <input id="tray-worker-custom" type="text" placeholder="목록에 없으면 직접 입력" class="mt-2 w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+            </div>
+
+            <!-- 사유 원터치 칩 + 직접 입력 -->
+            <div>
+                <p class="text-[11px] font-extrabold text-text-muted mb-2">사유 / 투입 라인 (선택)</p>
+                <div id="tray-reason-chips" class="flex flex-wrap gap-1.5 mb-2"></div>
+                <input id="tray-reason-input" type="text" placeholder="사유 또는 투입 호기 입력 (예: P1F PM)" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-xs font-bold"/>
+            </div>
+        </div>
+
+        <div class="px-5 py-3.5 border-t border-border bg-background/60 flex items-center gap-2 flex-shrink-0">
+            <button type="button" onclick="closeTrayConfirmModal()" class="px-4 py-3 rounded-xl border border-border bg-surface text-xs font-extrabold text-text-muted">취소</button>
+            <button id="tray-submit-btn" type="button" onclick="submitTrayTransaction()" class="flex-1 py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md flex items-center justify-center gap-1.5">
+                <span class="material-symbols-outlined text-[18px]">check_circle</span>
+                <span>재고 반영 완료</span>
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- 📦 모달 2: 품목 등록 / 수정 / 위치 이동 / 실사 조정 (#item-crud-modal) -->
+<div id="item-crud-modal" class="fixed inset-0 bg-black/55 hidden z-[100] flex items-end md:items-center justify-center p-0 md:p-4 backdrop-blur-xs">
+    <div class="bg-surface w-full md:max-w-lg rounded-t-3xl md:rounded-2xl border border-border shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden bottom-sheet safe-bottom">
+        <div class="px-5 py-3.5 border-b border-border flex items-center justify-between flex-shrink-0">
+            <h3 id="crud-modal-title" class="text-base font-black flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">inventory_2</span>
+                <span>품목 관리</span>
+            </h3>
+            <button type="button" onclick="closeItemCrudModal()" class="p-1 text-text-muted hover:text-red-500">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+
+        <!-- 3탭 (편집 시에만 표시) -->
+        <div id="crud-tabs-bar" class="flex border-b border-border bg-background/40 flex-shrink-0">
+            <button type="button" data-crud-tab="info" onclick="switchCrudTab('info')" class="flex-1 py-2.5 text-xs font-black border-b-2 border-primary text-primary">기본 정보</button>
+            <button type="button" data-crud-tab="move" onclick="switchCrudTab('move')" class="flex-1 py-2.5 text-xs font-black border-b-2 border-transparent text-text-muted">위치 이동</button>
+            <button type="button" data-crud-tab="adjust" onclick="switchCrudTab('adjust')" class="flex-1 py-2.5 text-xs font-black border-b-2 border-transparent text-text-muted">재고 실사</button>
+        </div>
+
+        <div class="p-4 overflow-y-auto flex-1 space-y-3">
+            <input id="crud-item-id" type="hidden"/>
+
+            <!-- 탭 1: 기본 정보 (등록/수정) -->
+            <div id="crud-panel-info" class="space-y-3">
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">선반 (랙)</label>
+                        <select id="crud-rack" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-bold">
+                            <option value="A">A 랙</option>
+                            <option value="B">B 랙</option>
+                            <option value="C">C 랙</option>
+                            <option value="D">D 랙</option>
+                            <option value="E">E 랙</option>
+                            <option value="F">F 랙</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">층 (단)</label>
+                        <select id="crud-floor" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-bold">
+                            <option value="3">3층 (상단)</option>
+                            <option value="2">2층 (중단)</option>
+                            <option value="1">1층 (하단)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-extrabold text-text-muted mb-1">품목명 *</label>
+                    <input id="crud-name" type="text" placeholder="예: SUS 피팅 1/4 엘보" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-sm font-bold"/>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">수량</label>
+                        <input id="crud-qty" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-black qty-num"/>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">단위</label>
+                        <input id="crud-unit" type="text" list="unit-presets" value="EA" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-bold"/>
+                        <datalist id="unit-presets">
+                            <option value="EA"></option>
+                            <option value="SET"></option>
+                            <option value="BOX"></option>
+                            <option value="PACK"></option>
+                            <option value="ROLL"></option>
+                            <option value="BOTTLE"></option>
+                        </datalist>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">안전재고</label>
+                        <input id="crud-min-stock" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-bold qty-num"/>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">용도 / 비고</label>
+                        <input id="crud-purpose" type="text" placeholder="선택 입력" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">출고 예정일</label>
+                        <input id="crud-planned-date" type="date" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+                    </div>
+                </div>
+
+                <div class="pt-2 flex items-center justify-between gap-2">
+                    <button id="crud-delete-btn" type="button" onclick="confirmDeleteItem()" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-black">품목 삭제</button>
+                    <button type="button" onclick="saveItemFromModal()" class="ml-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black shadow-md">저장하기</button>
+                </div>
+            </div>
+
+            <!-- 탭 2: 위치 이동 -->
+            <div id="crud-panel-move" class="hidden space-y-3">
+                <div class="p-3 rounded-xl bg-background border border-border text-xs">
+                    <span class="text-text-muted font-bold">현재 위치: </span>
+                    <strong id="move-current-loc" class="text-primary font-black">A-1</strong>
+                </div>
+                <div class="grid grid-cols-2 gap-2.5">
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">이동할 선반</label>
+                        <select id="move-to-rack" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-sm font-bold">
+                            <option value="A">A 랙</option>
+                            <option value="B">B 랙</option>
+                            <option value="C">C 랙</option>
+                            <option value="D">D 랙</option>
+                            <option value="E">E 랙</option>
+                            <option value="F">F 랙</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">이동할 층</label>
+                        <select id="move-to-floor" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-sm font-bold">
+                            <option value="3">3층</option>
+                            <option value="2">2층</option>
+                            <option value="1">1층</option>
+                        </select>
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-extrabold text-text-muted mb-1">이동 사유 (선택)</label>
+                    <input id="move-reason" type="text" placeholder="예: 적재 공간 재배치" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+                </div>
+                <button type="button" onclick="moveItemLocation()" class="w-full py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md">위치 이동 확정</button>
+            </div>
+
+            <!-- 탭 3: 재고 실사 수량 직접 조정 -->
+            <div id="crud-panel-adjust" class="hidden space-y-3">
+                <div class="p-3 rounded-xl bg-background border border-border flex items-center justify-between text-xs">
+                    <span class="text-text-muted font-bold">시스템상 현재 수량</span>
+                    <strong id="adjust-current-qty" class="text-base font-black qty-num">0 EA</strong>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-extrabold text-text-muted mb-1">실제 확인된 수량 (실사 값)</label>
+                    <input id="adjust-new-qty" type="number" min="0" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-base font-black qty-num"/>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-extrabold text-text-muted mb-1">실사 조정 사유</label>
+                    <input id="adjust-reason" type="text" value="정기 재고 실사" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+                </div>
+                <button type="button" onclick="adjustItemStock()" class="w-full py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md">실사 수량 반영</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- 📥 모달 3: 엑셀 복붙 / CSV 일괄 가져오기 (#import-modal) -->
+<div id="import-modal" class="fixed inset-0 bg-black/55 hidden z-[100] flex items-end md:items-center justify-center p-0 md:p-4 backdrop-blur-xs">
+    <div class="bg-surface w-full md:max-w-2xl rounded-t-3xl md:rounded-2xl border border-border shadow-2xl max-h-[90dvh] flex flex-col overflow-hidden bottom-sheet safe-bottom">
+        <div class="px-5 py-4 border-b border-border flex items-center justify-between flex-shrink-0">
+            <h3 class="text-base font-black flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">upload_file</span>
+                <span>엑셀 데이터 일괄 가져오기</span>
+            </h3>
+            <button type="button" onclick="closeImportModal()" class="p-1 text-text-muted hover:text-red-500">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-4 overflow-y-auto flex-1 space-y-3">
+            <div class="p-3 rounded-xl bg-background border border-border text-xs text-text-muted leading-relaxed">
+                기존 엑셀에서 헤더(<code class="font-bold text-text-main">No, 선반, 층, 품목명, 용도, 출고 예정일, 수량, 단위</code>)를 포함해 33개 행을 그대로 복사 붙여넣기하거나 CSV 파일을 선택하세요.
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <label class="px-3.5 py-2 rounded-xl bg-background border border-border text-xs font-extrabold cursor-pointer hover:border-primary flex items-center gap-1.5">
+                    <span class="material-symbols-outlined text-[16px] text-primary">attach_file</span>
+                    <span>CSV 파일 선택</span>
+                    <input type="file" accept=".csv,.tsv,.txt" class="hidden" onchange="handleCsvFileUpload(this)"/>
+                </label>
+                <div class="inline-flex items-center gap-2 ml-auto text-xs font-bold">
+                    <label class="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name="import-mode" value="replace" checked class="text-primary focus:ring-primary"/>
+                        <span>전체 덮어쓰기</span>
+                    </label>
+                    <label class="flex items-center gap-1 cursor-pointer">
+                        <input type="radio" name="import-mode" value="append" class="text-primary focus:ring-primary"/>
+                        <span>기존 목록에 추가</span>
+                    </label>
+                </div>
+            </div>
+            <textarea id="import-raw-text" rows="6" oninput="previewImportText()" placeholder="엑셀에서 복사한 표를 여기에 붙여넣으세요 (Ctrl+V)..." class="w-full p-3 rounded-xl bg-background border border-border text-xs font-mono"></textarea>
+            <div id="import-preview-box" class="hidden space-y-2">
+                <p id="import-preview-count" class="text-xs font-black text-primary"></p>
+                <div id="import-preview-table" class="max-h-48 overflow-auto border border-border rounded-xl text-[11px]"></div>
+            </div>
+        </div>
+        <div class="px-5 py-3.5 border-t border-border bg-background/60 flex items-center justify-end gap-2 flex-shrink-0">
+            <button type="button" onclick="closeImportModal()" class="px-4 py-2.5 rounded-xl border border-border bg-surface text-xs font-extrabold">닫기</button>
+            <button type="button" onclick="executeBulkImport()" class="px-5 py-2.5 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black shadow-md">일괄 반영 실행</button>
+        </div>
+    </div>
+</div>
+
+<!-- 📡 모달 4: NFC URL 도우미 (#nfc-helper-modal) -->
+<div id="nfc-helper-modal" class="fixed inset-0 bg-black/55 hidden z-[100] flex items-end md:items-center justify-center p-0 md:p-4 backdrop-blur-xs">
+    <div class="bg-surface w-full md:max-w-lg rounded-t-3xl md:rounded-2xl border border-border shadow-2xl max-h-[88dvh] flex flex-col overflow-hidden bottom-sheet safe-bottom">
+        <div class="px-5 py-4 border-b border-border flex items-center justify-between flex-shrink-0">
+            <h3 class="text-base font-black flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">nfc</span>
+                <span>NFC 스티커 URL 도우미</span>
+            </h3>
+            <button type="button" onclick="closeNfcHelperModal()" class="p-1 text-text-muted hover:text-red-500">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <div class="p-4 overflow-y-auto space-y-3 flex-1">
+            <div class="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-800 dark:text-amber-200 leading-relaxed font-semibold">
+                철제 랙에 일반 스티커를 붙이면 금속 간섭으로 인식되지 않습니다. 반드시 <strong>항금속(Anti Metal) NFC 스티커</strong> 또는 플라스틱 명찰을 덧대어 부착하세요.
+            </div>
+            <div>
+                <label class="block text-[11px] font-extrabold text-text-muted mb-1">기준 웹앱 URL (배포 주소)</label>
+                <input id="nfc-base-url" type="url" oninput="renderNfcLinks()" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-mono"/>
+            </div>
+            <div id="nfc-links-list" class="space-y-2"></div>
+        </div>
+    </div>
+</div>
+
+<!-- 👤 모달 5: 빠른 작업자 선택 (#worker-modal) -->
+<div id="worker-modal" class="fixed inset-0 bg-black/55 hidden z-[100] flex items-end md:items-center justify-center p-0 md:p-4 backdrop-blur-xs">
+    <div class="bg-surface w-full md:max-w-sm rounded-t-3xl md:rounded-2xl border border-border shadow-2xl p-5 space-y-4 bottom-sheet safe-bottom">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-black flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">badge</span>
+                <span>현재 작업자 선택</span>
+            </h3>
+            <button type="button" onclick="closeWorkerQuickModal()" class="p-1 text-text-muted hover:text-red-500">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <p class="text-xs text-text-muted">한 번 선택하면 이 아이폰에 자동 기억되어 출고 시 매번 고르지 않아도 됩니다.</p>
+        <div id="worker-modal-chips" class="flex flex-wrap gap-2"></div>
+        <div class="flex gap-2">
+            <input id="worker-modal-custom" type="text" placeholder="직접 이름 입력" class="flex-1 px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
+            <button type="button" onclick="saveWorkerFromModal()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-black">적용</button>
+        </div>
+    </div>
+</div>
+
+<!-- 🔗 모달 6: 잠금 화면에서 Google Apps Script URL 연결 (#quick-script-url-modal) -->
+<div id="quick-script-url-modal" class="fixed inset-0 bg-black/60 hidden z-[210] flex items-center justify-center p-4 backdrop-blur-xs">
+    <div class="bg-surface w-full max-w-md rounded-2xl border border-border shadow-2xl p-5 space-y-3 bottom-sheet">
+        <div class="flex items-center justify-between">
+            <h3 class="text-base font-black flex items-center gap-2">
+                <span class="material-symbols-outlined text-primary">link</span>
+                <span>Google Apps Script URL 연결</span>
+            </h3>
+            <button type="button" onclick="closeQuickScriptUrlModal()" class="p-1 text-text-muted hover:text-red-500">
+                <span class="material-symbols-outlined">close</span>
+            </button>
+        </div>
+        <p class="text-xs text-text-muted">배포한 창고 DB Apps Script 웹 앱 URL을 입력하세요. 비워두면 로컬 데모 모드로 동작합니다.</p>
+        <input id="quick-script-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-xs font-mono"/>
+        <div class="flex justify-end gap-2 pt-1">
+            <button type="button" onclick="closeQuickScriptUrlModal()" class="px-3.5 py-2 rounded-xl border border-border text-xs font-bold">취소</button>
+            <button type="button" onclick="saveQuickScriptUrl()" class="px-4 py-2 rounded-xl bg-primary text-white text-xs font-black">저장</button>
+        </div>
+    </div>
+</div>
+
+<script>
+// [Module: config.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 전역 설정, 상태 및 유틸리티 (config.js)
+// ============================================================================
+
+const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyJbDVSKMwzBOmLggv70qRzObj-jyNV-8X9jcuUY3WZ-BMsjgay_nQOTjna78dNd68MXg/exec";
+const DEFAULT_DEPLOY_URL = "https://jaking-ku.github.io/Team_Warehouse/";
+
+const WH_STORAGE_KEYS = {
+    SCRIPT_URL: 'wh_script_url_v1',
+    FORCE_DEMO: 'wh_force_demo_v1',
+    PIN: 'wh_auth_pin_v1',
+    WORKER: 'wh_current_worker_v1',
+    DARK: 'wh_dark_mode_v1',
+    DEMO_DB: 'wh_demo_database_v1',
+    PENDING_QUEUE: 'wh_pending_writes_v1'
+};
+
+const RACKS = ['A', 'B', 'C', 'D', 'E', 'F'];
+const DEFAULT_TEAM_MEMBERS = ['김담당', '이담당', '박담당', '최담당'];
+const DEFAULT_REASONS = ['PM 작업', '설비 수리', '셋업', '라인 반납', '정기 점검'];
+
+const whState = {
+    items: [],
+    logs: [],
+    config: {
+        teamMembers: [...DEFAULT_TEAM_MEMBERS],
+        reasonPresets: [...DEFAULT_REASONS],
+        floorOrder: 'desc'
+    },
+    activeRack: 'A',
+    activeFloor: null,
+    showAllFloors: false,
+    actionMode: 'OUT',
+    tray: {},
+    activeView: 'rack',
+    currentWorker: localStorage.getItem(WH_STORAGE_KEYS.WORKER) || '',
+    searchFilter: 'all',
+    overviewFilter: 'all',
+    overviewDisplayMode: 'map',
+    historyFilter: 'ALL',
+    isUnlocked: false,
+    lastBatchTxIds: []
+};
+
+function getScriptUrl() {
+    const saved = (localStorage.getItem(WH_STORAGE_KEYS.SCRIPT_URL) || '').trim();
+    return saved || DEFAULT_SCRIPT_URL;
+}
+
+function isDemoMode() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get('demo') === '1') return true;
+    } catch (e) {}
+    if (localStorage.getItem(WH_STORAGE_KEYS.FORCE_DEMO) === '1') return true;
+    const url = getScriptUrl();
+    return !url.startsWith('https://');
+}
+
+function escHtml(s) {
+    return String(s === null || s === undefined ? '' : s).replace(/[&<>"']/g, function(c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+}
+
+let toastActionCallback = null;
+
+function showToast(msg, type, actionObj) {
+    const toastType = type || 'info';
+    let container = document.getElementById('wh-toast-container');
+    if (!container) {
+        container = document.createElement('div');
+        container.id = 'wh-toast-container';
+        container.className = 'fixed top-16 md:top-auto md:bottom-5 right-3 left-3 md:left-auto md:right-5 md:w-96 z-[250] flex flex-col gap-2 pointer-events-none';
+        document.body.appendChild(container);
+    }
+    while (container.children.length >= 2) {
+        container.firstElementChild.remove();
+    }
+
+    const toast = document.createElement('div');
+    let bg = 'bg-surface text-text-main border border-border shadow-xl';
+    let icon = 'info';
+    if (toastType === 'error') {
+        bg = 'bg-red-600 text-white shadow-xl';
+        icon = 'error';
+    } else if (toastType === 'success') {
+        bg = 'bg-emerald-600 text-white shadow-xl';
+        icon = 'check_circle';
+    } else if (toastType === 'warning') {
+        bg = 'bg-amber-600 text-white shadow-xl';
+        icon = 'warning';
+    }
+
+    toast.className = `${bg} px-4 py-3 rounded-2xl text-xs font-bold flex items-center justify-between gap-2.5 pointer-events-auto transition-all duration-200 transform -translate-y-2 opacity-0`;
+
+    const leftDiv = document.createElement('div');
+    leftDiv.className = 'flex items-center gap-2 min-w-0';
+    leftDiv.innerHTML = `<span class="material-symbols-outlined text-[18px] flex-shrink-0">${icon}</span><span class="break-words">${escHtml(msg)}</span>`;
+    toast.appendChild(leftDiv);
+
+    if (actionObj && typeof actionObj.onClick === 'function') {
+        toastActionCallback = actionObj.onClick;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white text-[11px] font-black flex-shrink-0 border border-white/25';
+        btn.textContent = actionObj.label || '실행 취소';
+        btn.onclick = function() {
+            if (toastActionCallback) {
+                const fn = toastActionCallback;
+                toastActionCallback = null;
+                fn();
+            }
+            toast.remove();
+        };
+        toast.appendChild(btn);
+    }
+
+    container.appendChild(toast);
+    requestAnimationFrame(() => {
+        toast.classList.remove('-translate-y-2', 'opacity-0');
+    });
+
+    const duration = actionObj ? 5200 : 3400;
+    setTimeout(() => {
+        toast.classList.add('opacity-0', '-translate-y-2');
+        setTimeout(() => toast.remove(), 260);
+    }, duration);
+}
+
+function normalizeDateStr(val) {
+    if (!val) return '';
+    const str = String(val).trim();
+    if (!str) return '';
+    if (/^\d{4}-\d{2}-\d{2}$/.test(str)) return str;
+    const match = str.match(/(\d{4})[./-](\d{1,2})[./-](\d{1,2})/);
+    if (match) {
+        return `${match[1]}-${match[2].padStart(2, '0')}-${match[3].padStart(2, '0')}`;
+    }
+    const d = new Date(str);
+    if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+    }
+    return '';
+}
+
+function formatNowKST() {
+    const d = new Date();
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+function addDaysFromToday(days) {
+    const d = new Date();
+    d.setDate(d.getDate() + days);
+    const pad = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+}
+
+function getDaysUntil(dateStr) {
+    const norm = normalizeDateStr(dateStr);
+    if (!norm) return null;
+    const now = new Date();
+    const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const parts = norm.split('-').map(Number);
+    const targetMid = new Date(parts[0], parts[1] - 1, parts[2]).getTime();
+    return Math.round((targetMid - todayMid) / 86400000);
+}
+
+function generateId(prefix) {
+    const rand = Math.random().toString(36).slice(2, 7).toUpperCase();
+    return `${prefix || 'ID'}_${Date.now()}_${rand}`;
+}
+
+function getOrderedFloors() {
+    return whState.config.floorOrder === 'asc' ? [1, 2, 3] : [3, 2, 1];
+}
+
+function createDefaultDemoData() {
+    const now = formatNowKST();
+    const rawSamples = [
+        // A 랙 (6종)
+        ['A', 1, 'Viton O-Ring P24', '진공 씰 교체', '', 18, 'EA', 5],
+        ['A', 1, 'Viton O-Ring P36', '챔버 도어 씰', addDaysFromToday(3), 4, 'EA', 5],
+        ['A', 2, 'SUS316 Swagelok 엘보 1/4', '가스 라인 배관', '', 12, 'EA', 4],
+        ['A', 2, 'Teflon 튜브 1/4인치 10m', '케미컬 라인', '', 3, 'ROLL', 2],
+        ['A', 3, 'KF25 센터링 Viton', '배기 배관 체결', addDaysFromToday(5), 9, 'EA', 4],
+        ['A', 3, 'KF40 클램프 세트', '펌프 연결부', '', 6, 'SET', 3],
+        // B 랙 (6종)
+        ['B', 1, 'MFC 500sccm N2 예비품', 'P1F 라인 예비', '', 2, 'EA', 1],
+        ['B', 1, '압력 게이지 0~1MPa', '공압 레귤레이터', '', 5, 'EA', 2],
+        ['B', 2, '광센서 증폭기 FX-501', '웨이퍼 감지용', addDaysFromToday(1), 3, 'EA', 2],
+        ['B', 2, '근접 센서 M12 NPN', '로더 엔드이펙터', '', 7, 'EA', 3],
+        ['B', 3, '24V SMPS 150W', '전장 박스 교체용', '', 1, 'EA', 2],
+        ['B', 3, 'SSR 릴레이 40A', '히터 제어 보드', '', 4, 'EA', 2],
+        // C 랙 (6종)
+        ['C', 1, '드라이펌프 오일 4L', '정기 PM 오일 교환', addDaysFromToday(2), 5, 'BOTTLE', 3],
+        ['C', 1, '오일 미스트 필터 엘리먼트', '배기 필터 교체', '', 8, 'EA', 3],
+        ['C', 2, '타이밍 벨트 HTD 5M', '이송 스테이지 구동', '', 4, 'EA', 2],
+        ['C', 2, '리니어 부싱 LM16UU', '가이드 레일 정비', '', 10, 'EA', 4],
+        ['C', 3, '클린룸 와이퍼 9x9', '챔버 크리닝', '', 14, 'PACK', 5],
+        ['C', 3, 'IPA 99.9% 세척액 1L', '광학부 세정', '', 6, 'BOTTLE', 4],
+        // D 랙 (5종)
+        ['D', 1, '케미컬 필터 0.1um', 'P2D 설비 PM', addDaysFromToday(4), 3, 'EA', 2],
+        ['D', 1, 'HEPA 미니 필터', 'FFU 유지보수', '', 2, 'EA', 2],
+        ['D', 2, '이오나이저 방전침 세트', '제전기 주기 교체', '', 6, 'SET', 3],
+        ['D', 2, '고전압 커넥터 어셈블리', '이오나이저 예비', '', 2, 'SET', 1],
+        ['D', 3, '실리콘 히터 패드 200W', '배관 보온', '', 3, 'EA', 2],
+        // E 랙 (5종)
+        ['E', 1, '육각 볼트 M6x20 SUS', '프레임 체결', '', 2, 'BOX', 1],
+        ['E', 1, '토크 렌치 프리셋 25Nm', '정밀 체결 공구', '', 2, 'EA', 1],
+        ['E', 2, 'ESD 작업용 장갑 M', '현장 안전 보호구', '', 15, 'PACK', 5],
+        ['E', 2, 'ESD 작업용 장갑 L', '현장 안전 보호구', '', 4, 'PACK', 5],
+        ['E', 3, '캡톤 테이프 20mm', '절연 및 마스킹', '', 11, 'ROLL', 4],
+        // F 랙 (5종)
+        ['F', 1, '솔레노이드 밸브 SMC 5포트', '공압 액추에이터', '', 5, 'EA', 2],
+        ['F', 1, '원터치 피팅 직선 6mm', '공압 튜브 연결', '', 24, 'EA', 8],
+        ['F', 2, '케이블 타이 200mm 내열', '하네스 정리', '', 7, 'PACK', 3],
+        ['F', 2, 'LAN 패치 케이블 3m CAT6', '제어 PC 통신', '', 9, 'EA', 3],
+        ['F', 3, '예비 퓨즈 5A 유리관 (10입)', '제어반 점검', '', 3, 'BOX', 2]
+    ];
+
+    const items = rawSamples.map((s, idx) => ({
+        itemId: `ITEM_${String(idx + 1).padStart(3, '0')}`,
+        rack: s[0],
+        floor: s[1],
+        name: s[2],
+        purpose: s[3],
+        plannedOutDate: s[4],
+        qty: s[5],
+        unit: s[6],
+        minStock: s[7],
+        updatedAt: now,
+        updatedBy: '초기이관'
+    }));
+
+    return {
+        pin: '1234',
+        items: items,
+        logs: [
+            {
+                txId: 'TX_DEMO_INIT',
+                timestamp: now,
+                type: 'IMPORT',
+                itemId: 'BULK',
+                itemName: '초기 창고 마스터 33개 품목 등록',
+                rack: 'ALL',
+                floor: 0,
+                delta: items.length,
+                qtyBefore: 0,
+                qtyAfter: items.length,
+                unit: '품목',
+                worker: '시스템',
+                reason: '초기 마스터 데이터 세팅',
+                plannedOutDate: ''
+            }
+        ],
+        config: {
+            teamMembers: [...DEFAULT_TEAM_MEMBERS],
+            reasonPresets: [...DEFAULT_REASONS],
+            floorOrder: 'desc'
+        }
+    };
+}
+
+// [Module: storage_api.js]
+// ============================================================================
+// HITACHI Warehouse Manager - API 통신, 오프라인 큐 & 데모 백엔드 (storage_api.js)
+// ============================================================================
+
+let writePromiseChain = Promise.resolve();
+let pendingWriteCount = 0;
+let isFlushingOfflineQueue = false;
+
+function getStoredPin() {
+    return (localStorage.getItem(WH_STORAGE_KEYS.PIN) || '').trim();
+}
+
+function setStoredPin(pin) {
+    localStorage.setItem(WH_STORAGE_KEYS.PIN, String(pin || '').trim());
+}
+
+function clearStoredPin() {
+    localStorage.removeItem(WH_STORAGE_KEYS.PIN);
+}
+
+function setSyncBadge(html) {
+    document.querySelectorAll('.cloud-sync-badge').forEach(el => {
+        el.innerHTML = html;
+    });
+}
+
+function updateMobileSyncIcon(spinning) {
+    const icon = document.getElementById('mobile-sync-icon');
+    if (!icon) return;
+    if (spinning) icon.classList.add('animate-spin', 'text-primary');
+    else icon.classList.remove('animate-spin', 'text-primary');
+}
+
+function getPendingQueue() {
+    try {
+        return JSON.parse(localStorage.getItem(WH_STORAGE_KEYS.PENDING_QUEUE) || '[]');
+    } catch (e) {
+        return [];
+    }
+}
+
+function savePendingQueue(queue) {
+    try {
+        localStorage.setItem(WH_STORAGE_KEYS.PENDING_QUEUE, JSON.stringify(queue));
+    } catch (e) {
+        console.warn('오프라인 큐 저장 실패:', e);
+    }
+}
+
+function loadDemoDb() {
+    try {
+        const raw = localStorage.getItem(WH_STORAGE_KEYS.DEMO_DB);
+        if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.items)) return parsed;
+        }
+    } catch (e) {}
+    const fresh = createDefaultDemoData();
+    localStorage.setItem(WH_STORAGE_KEYS.DEMO_DB, JSON.stringify(fresh));
+    return fresh;
+}
+
+function saveDemoDb(db) {
+    localStorage.setItem(WH_STORAGE_KEYS.DEMO_DB, JSON.stringify(db));
+}
+
+function executeDemoApi(payload) {
+    const db = loadDemoDb();
+    const reqPin = String(payload.pin || getStoredPin() || '').trim();
+    const serverPin = String(db.pin || '1234').trim();
+
+    if (!reqPin || reqPin !== serverPin) {
+        return { success: false, error: 'UNAUTHORIZED_PIN' };
+    }
+
+    const action = payload.action || '';
+    const now = formatNowKST();
+
+    if (action === 'verifyPin') {
+        return { success: true, config: { ...db.config } };
+    }
+
+    if (action === 'readAll') {
+        return {
+            success: true,
+            items: db.items,
+            logs: db.logs.slice(0, 300),
+            config: { ...db.config }
+        };
+    }
+
+    if (action === 'batchTransaction') {
+        const txItems = Array.isArray(payload.items) ? payload.items : [];
+        if (txItems.length === 0) return { success: false, error: 'EMPTY_TRANSACTION' };
+        const txType = payload.type === 'IN' ? 'IN' : 'OUT';
+        const worker = String(payload.worker || '미지정').trim();
+        const reason = String(payload.reason || '').trim();
+
+        const existingIds = new Set(db.logs.map(l => l.txId));
+        const seenBatch = new Set();
+        const simulatedQty = new Map();
+        const planned = [];
+
+        for (let i = 0; i < txItems.length; i++) {
+            const entry = txItems[i];
+            const txId = String(entry.txId || generateId('TX')).trim();
+            if (existingIds.has(txId) || seenBatch.has(txId)) continue;
+            seenBatch.add(txId);
+
+            const item = db.items.find(it => it.itemId === entry.itemId);
+            if (!item) return { success: false, error: 'ITEM_NOT_FOUND', itemId: entry.itemId };
+
+            const rawDelta = Math.abs(Number(entry.delta) || 0);
+            if (rawDelta <= 0) continue;
+
+            const signedDelta = txType === 'OUT' ? -rawDelta : rawDelta;
+            const curQty = simulatedQty.has(item.itemId) ? simulatedQty.get(item.itemId) : (Number(item.qty) || 0);
+            const nextQty = curQty + signedDelta;
+
+            if (txType === 'OUT' && nextQty < 0) {
+                return {
+                    success: false,
+                    error: 'INSUFFICIENT_STOCK',
+                    itemId: item.itemId,
+                    itemName: item.name,
+                    currentQty: curQty
+                };
+            }
+            simulatedQty.set(item.itemId, nextQty);
+            planned.push({ txId, item, signedDelta, qtyBefore: curQty, qtyAfter: nextQty });
+        }
+
+        const newLogs = [];
+        planned.forEach(op => {
+            op.item.qty = op.qtyAfter;
+            op.item.updatedAt = now;
+            op.item.updatedBy = worker;
+            newLogs.unshift({
+                txId: op.txId,
+                timestamp: now,
+                type: txType,
+                itemId: op.item.itemId,
+                itemName: op.item.name,
+                rack: op.item.rack,
+                floor: op.item.floor,
+                delta: op.signedDelta,
+                qtyBefore: op.qtyBefore,
+                qtyAfter: op.qtyAfter,
+                unit: op.item.unit,
+                worker: worker,
+                reason: reason,
+                plannedOutDate: op.item.plannedOutDate || ''
+            });
+        });
+
+        db.logs = [...newLogs, ...db.logs].slice(0, 500);
+        saveDemoDb(db);
+        return {
+            success: true,
+            processedCount: planned.length,
+            txIds: planned.map(p => p.txId),
+            items: db.items,
+            logs: db.logs.slice(0, 300)
+        };
+    }
+
+    if (action === 'adjustItem') {
+        const txId = String(payload.txId || generateId('ADJ')).trim();
+        if (db.logs.some(l => l.txId === txId)) {
+            return { success: true, deduplicated: true, items: db.items, logs: db.logs.slice(0, 300) };
+        }
+        const item = db.items.find(it => it.itemId === payload.itemId);
+        if (!item) return { success: false, error: 'ITEM_NOT_FOUND' };
+        const newQty = Number(payload.newQty);
+        if (isNaN(newQty) || newQty < 0) return { success: false, error: 'INVALID_QUANTITY' };
+
+        const qtyBefore = Number(item.qty) || 0;
+        const delta = newQty - qtyBefore;
+        const worker = String(payload.worker || '미지정').trim();
+        item.qty = newQty;
+        item.updatedAt = now;
+        item.updatedBy = worker;
+
+        db.logs.unshift({
+            txId: txId,
+            timestamp: now,
+            type: 'ADJUST',
+            itemId: item.itemId,
+            itemName: item.name,
+            rack: item.rack,
+            floor: item.floor,
+            delta: delta,
+            qtyBefore: qtyBefore,
+            qtyAfter: newQty,
+            unit: item.unit,
+            worker: worker,
+            reason: String(payload.reason || '재고 실사 조정').trim(),
+            plannedOutDate: item.plannedOutDate || ''
+        });
+        saveDemoDb(db);
+        return { success: true, items: db.items, logs: db.logs.slice(0, 300) };
+    }
+
+    if (action === 'moveItem') {
+        const txId = String(payload.txId || generateId('MOV')).trim();
+        if (db.logs.some(l => l.txId === txId)) {
+            return { success: true, deduplicated: true, items: db.items, logs: db.logs.slice(0, 300) };
+        }
+        const item = db.items.find(it => it.itemId === payload.itemId);
+        if (!item) return { success: false, error: 'ITEM_NOT_FOUND' };
+        const toRack = String(payload.toRack || '').trim().toUpperCase();
+        const toFloor = Number(payload.toFloor) || 1;
+        if (!RACKS.includes(toRack) || toFloor < 1 || toFloor > 3) {
+            return { success: false, error: 'INVALID_LOCATION' };
+        }
+        const fromLoc = `${item.rack}-${item.floor}`;
+        const toLoc = `${toRack}-${toFloor}`;
+        const worker = String(payload.worker || '미지정').trim();
+        item.rack = toRack;
+        item.floor = toFloor;
+        item.updatedAt = now;
+        item.updatedBy = worker;
+
+        db.logs.unshift({
+            txId: txId,
+            timestamp: now,
+            type: 'MOVE',
+            itemId: item.itemId,
+            itemName: item.name,
+            rack: toRack,
+            floor: toFloor,
+            delta: 0,
+            qtyBefore: item.qty,
+            qtyAfter: item.qty,
+            unit: item.unit,
+            worker: worker,
+            reason: `${fromLoc} → ${toLoc}${payload.reason ? ' (' + String(payload.reason).trim() + ')' : ''}`,
+            plannedOutDate: item.plannedOutDate || ''
+        });
+        saveDemoDb(db);
+        return { success: true, items: db.items, logs: db.logs.slice(0, 300) };
+    }
+
+    if (action === 'upsertItem') {
+        const input = payload.item || {};
+        const name = String(input.name || '').trim();
+        if (!name) return { success: false, error: 'ITEM_NAME_REQUIRED' };
+        const worker = String(payload.worker || '미지정').trim();
+        const itemId = String(input.itemId || generateId('ITEM')).trim();
+        const rack = String(input.rack || 'A').trim().toUpperCase();
+        const floor = Math.min(3, Math.max(1, Number(input.floor) || 1));
+        const qty = Math.max(0, Number(input.qty) || 0);
+        const minStock = Math.max(0, Number(input.minStock) || 0);
+        const unit = String(input.unit || 'EA').trim() || 'EA';
+        const purpose = String(input.purpose || '').trim();
+        const plannedOutDate = normalizeDateStr(input.plannedOutDate);
+
+        const existing = db.items.find(it => it.itemId === itemId);
+        const isCreate = !existing;
+        let prevQty = 0;
+
+        if (isCreate) {
+            db.items.push({
+                itemId, rack, floor, name, purpose, plannedOutDate,
+                qty, unit, minStock, updatedAt: now, updatedBy: worker
+            });
+        } else {
+            prevQty = Number(existing.qty) || 0;
+            existing.rack = rack;
+            existing.floor = floor;
+            existing.name = name;
+            existing.purpose = purpose;
+            existing.plannedOutDate = plannedOutDate;
+            existing.qty = qty;
+            existing.unit = unit;
+            existing.minStock = minStock;
+            existing.updatedAt = now;
+            existing.updatedBy = worker;
+        }
+
+        db.logs.unshift({
+            txId: String(payload.txId || generateId(isCreate ? 'ADD' : 'UPD')),
+            timestamp: now,
+            type: isCreate ? 'CREATE' : 'UPDATE',
+            itemId: itemId,
+            itemName: name,
+            rack: rack,
+            floor: floor,
+            delta: isCreate ? qty : (qty - prevQty),
+            qtyBefore: isCreate ? 0 : prevQty,
+            qtyAfter: qty,
+            unit: unit,
+            worker: worker,
+            reason: isCreate ? '신규 품목 등록' : '품목 정보 수정',
+            plannedOutDate: plannedOutDate
+        });
+        saveDemoDb(db);
+        return { success: true, itemId, items: db.items, logs: db.logs.slice(0, 300) };
+    }
+
+    if (action === 'deleteItem') {
+        const idx = db.items.findIndex(it => it.itemId === payload.itemId);
+        if (idx === -1) return { success: false, error: 'ITEM_NOT_FOUND' };
+        const removed = db.items.splice(idx, 1)[0];
+        const worker = String(payload.worker || '미지정').trim();
+        db.logs.unshift({
+            txId: String(payload.txId || generateId('DEL')),
+            timestamp: now,
+            type: 'DELETE',
+            itemId: removed.itemId,
+            itemName: removed.name,
+            rack: removed.rack,
+            floor: removed.floor,
+            delta: -removed.qty,
+            qtyBefore: removed.qty,
+            qtyAfter: 0,
+            unit: removed.unit,
+            worker: worker,
+            reason: String(payload.reason || '품목 삭제').trim(),
+            plannedOutDate: removed.plannedOutDate || ''
+        });
+        saveDemoDb(db);
+        return { success: true, items: db.items, logs: db.logs.slice(0, 300) };
+    }
+
+    if (action === 'undoTransaction') {
+        const targetTxId = String(payload.targetTxId || '').trim();
+        const undoTxId = 'UNDO_' + targetTxId;
+        if (db.logs.some(l => l.txId === undoTxId)) {
+            return { success: false, error: 'ALREADY_UNDONE' };
+        }
+        const targetLog = db.logs.find(l => l.txId === targetTxId);
+        if (!targetLog) return { success: false, error: 'TX_NOT_FOUND' };
+        if (!['OUT', 'IN', 'ADJUST'].includes(targetLog.type)) {
+            return { success: false, error: 'UNDO_NOT_SUPPORTED_FOR_TYPE' };
+        }
+        const item = db.items.find(it => it.itemId === targetLog.itemId);
+        if (!item) return { success: false, error: 'ITEM_NOT_FOUND' };
+
+        const compensate = -(Number(targetLog.delta) || 0);
+        const qtyBefore = Number(item.qty) || 0;
+        const qtyAfter = Math.max(0, qtyBefore + compensate);
+        const worker = String(payload.worker || '미지정').trim();
+
+        item.qty = qtyAfter;
+        item.updatedAt = now;
+        item.updatedBy = worker;
+
+        db.logs.unshift({
+            txId: undoTxId,
+            timestamp: now,
+            type: compensate >= 0 ? 'IN' : 'OUT',
+            itemId: item.itemId,
+            itemName: item.name,
+            rack: item.rack,
+            floor: item.floor,
+            delta: qtyAfter - qtyBefore,
+            qtyBefore: qtyBefore,
+            qtyAfter: qtyAfter,
+            unit: item.unit,
+            worker: worker,
+            reason: `실행 취소 (${targetTxId})`,
+            plannedOutDate: item.plannedOutDate || ''
+        });
+        saveDemoDb(db);
+        return { success: true, items: db.items, logs: db.logs.slice(0, 300) };
+    }
+
+    if (action === 'bulkImport') {
+        const rows = Array.isArray(payload.rows) ? payload.rows : [];
+        if (rows.length === 0) return { success: false, error: 'EMPTY_IMPORT' };
+        const mode = payload.mode === 'replace' ? 'replace' : 'append';
+        const worker = String(payload.worker || '일괄등록').trim();
+        if (mode === 'replace') db.items = [];
+
+        const base = Date.now();
+        let added = 0;
+        rows.forEach((r, idx) => {
+            const name = String(r.name || '').trim();
+            if (!name) return;
+            added++;
+            db.items.push({
+                itemId: String(r.itemId || `ITEM_${base}_${idx}`).trim(),
+                rack: String(r.rack || 'A').trim().toUpperCase(),
+                floor: Math.min(3, Math.max(1, Number(r.floor) || 1)),
+                name: name,
+                purpose: String(r.purpose || '').trim(),
+                plannedOutDate: normalizeDateStr(r.plannedOutDate),
+                qty: Math.max(0, Number(r.qty) || 0),
+                unit: String(r.unit || 'EA').trim() || 'EA',
+                minStock: Math.max(0, Number(r.minStock) || 0),
+                updatedAt: now,
+                updatedBy: worker
+            });
+        });
+
+        db.logs.unshift({
+            txId: 'IMP_' + base,
+            timestamp: now,
+            type: 'IMPORT',
+            itemId: 'BULK',
+            itemName: `엑셀 일괄 가져오기 (${added}건)`,
+            rack: 'ALL',
+            floor: 0,
+            delta: added,
+            qtyBefore: 0,
+            qtyAfter: added,
+            unit: '품목',
+            worker: worker,
+            reason: mode === 'replace' ? '전체 덮어쓰기 이관' : '기존 목록에 추가',
+            plannedOutDate: ''
+        });
+        saveDemoDb(db);
+        return { success: true, importedCount: added, items: db.items, logs: db.logs.slice(0, 300) };
+    }
+
+    if (action === 'saveConfig') {
+        if (Array.isArray(payload.teamMembers)) db.config.teamMembers = payload.teamMembers;
+        if (Array.isArray(payload.reasonPresets)) db.config.reasonPresets = payload.reasonPresets;
+        if (payload.floorOrder === 'asc' || payload.floorOrder === 'desc') db.config.floorOrder = payload.floorOrder;
+        saveDemoDb(db);
+        return { success: true, config: { ...db.config } };
+    }
+
+    if (action === 'changePin') {
+        const cur = String(payload.currentPin || '').trim();
+        const next = String(payload.newPin || '').trim();
+        if (cur !== serverPin) return { success: false, error: 'UNAUTHORIZED_PIN' };
+        if (!/^\d{4,8}$/.test(next)) return { success: false, error: 'INVALID_PIN_FORMAT' };
+        db.pin = next;
+        saveDemoDb(db);
+        return { success: true };
+    }
+
+    return { success: false, error: 'UNKNOWN_ACTION' };
+}
+
+class ApiBusinessError extends Error {
+    constructor(code, data) {
+        super(code);
+        this.code = code;
+        this.data = data || {};
+    }
+}
+
+async function apiRequest(payload) {
+    if (isDemoMode()) {
+        const res = executeDemoApi(payload);
+        if (!res.success) {
+            if (res.error === 'UNAUTHORIZED_PIN' && typeof handleUnauthorizedPin === 'function') {
+                handleUnauthorizedPin();
+            }
+            throw new ApiBusinessError(res.error, res);
+        }
+        return res;
+    }
+
+    const scriptUrl = getScriptUrl();
+    const noCacheUrl = `${scriptUrl}?t=${Date.now()}`;
+    const bodyPayload = {
+        ...payload,
+        pin: payload.pin || getStoredPin()
+    };
+
+    const res = await fetch(noCacheUrl, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        cache: 'no-store',
+        body: JSON.stringify(bodyPayload)
+    });
+
+    if (!res.ok) {
+        throw new Error(`HTTP_${res.status}`);
+    }
+
+    const text = await res.text();
+    let data;
+    try {
+        data = JSON.parse(text);
+    } catch (e) {
+        throw new Error('INVALID_SERVER_JSON');
+    }
+
+    if (!data || data.success === false) {
+        const errCode = (data && data.error) || 'SERVER_ERROR';
+        if (errCode === 'UNAUTHORIZED_PIN' && typeof handleUnauthorizedPin === 'function') {
+            handleUnauthorizedPin();
+        }
+        throw new ApiBusinessError(errCode, data);
+    }
+    return data;
+}
+
+function applyServerState(data) {
+    if (Array.isArray(data.items)) whState.items = data.items;
+    if (Array.isArray(data.logs)) whState.logs = data.logs;
+    if (data.config && typeof data.config === 'object') {
+        whState.config = {
+            teamMembers: Array.isArray(data.config.teamMembers) && data.config.teamMembers.length > 0
+                ? data.config.teamMembers
+                : [...DEFAULT_TEAM_MEMBERS],
+            reasonPresets: Array.isArray(data.config.reasonPresets) && data.config.reasonPresets.length > 0
+                ? data.config.reasonPresets
+                : [...DEFAULT_REASONS],
+            floorOrder: data.config.floorOrder === 'asc' ? 'asc' : 'desc'
+        };
+    }
+}
+
+function formatBusinessErrorMsg(err) {
+    if (!(err instanceof ApiBusinessError)) {
+        return '네트워크 통신 중 오류가 발생했습니다.';
+    }
+    const d = err.data || {};
+    switch (err.code) {
+        case 'UNAUTHORIZED_PIN': return 'PIN 번호가 일치하지 않습니다.';
+        case 'INSUFFICIENT_STOCK': return `재고 부족: ${d.itemName || ''} (현재 ${d.currentQty ?? 0})`;
+        case 'ALREADY_UNDONE': return '이미 실행 취소된 거래입니다.';
+        case 'ITEM_NOT_FOUND': return '해당 품목을 찾을 수 없습니다.';
+        case 'INVALID_PIN_FORMAT': return 'PIN은 숫자 4~8자리여야 합니다.';
+        case 'UNDO_NOT_SUPPORTED_FOR_TYPE': return '해당 유형의 이력은 자동 되돌리기를 지원하지 않습니다.';
+        default: return `처리 실패 (${err.code})`;
+    }
+}
+
+async function flushPendingQueue() {
+    if (isDemoMode() || isFlushingOfflineQueue) return;
+    const queue = getPendingQueue();
+    if (queue.length === 0) return;
+
+    isFlushingOfflineQueue = true;
+    setSyncBadge(`<span class="material-symbols-outlined text-[13px] animate-spin text-amber-500">sync</span> 대기 동기화 (${queue.length})`);
+
+    while (queue.length > 0) {
+        const item = queue[0];
+        try {
+            const res = await apiRequest(item);
+            applyServerState(res);
+            queue.shift();
+            savePendingQueue(queue);
+        } catch (err) {
+            if (err instanceof ApiBusinessError) {
+                // 비즈니스 충돌 에러는 큐에서 제거하고 사용자에게 알림
+                queue.shift();
+                savePendingQueue(queue);
+                showToast(formatBusinessErrorMsg(err), 'error');
+            } else {
+                break; // 네트워크 단절 지속 시 중단
+            }
+        }
+    }
+
+    isFlushingOfflineQueue = false;
+    if (queue.length === 0) {
+        setSyncBadge('<span class="material-symbols-outlined text-[13px] text-emerald-500">cloud_done</span> 동기화 완료');
+        showToast('오프라인 대기 작업이 서버에 반영되었습니다.', 'success');
+        if (typeof renderActiveView === 'function') renderActiveView();
+    }
+}
+
+function enqueueOrExecuteWrite(payload) {
+    pendingWriteCount++;
+    updateMobileSyncIcon(true);
+    setSyncBadge(`<span class="material-symbols-outlined text-[13px] animate-spin text-primary">sync</span> 저장 중 (${pendingWriteCount})`);
+
+    const task = writePromiseChain.then(async () => {
+        try {
+            await flushPendingQueue();
+            const res = await apiRequest(payload);
+            applyServerState(res);
+            const qLen = getPendingQueue().length;
+            if (qLen === 0) {
+                const modeText = isDemoMode() ? '로컬 저장됨' : '동기화 완료';
+                setSyncBadge(`<span class="material-symbols-outlined text-[13px] text-emerald-500">cloud_done</span> ${modeText}`);
+            }
+            return res;
+        } catch (err) {
+            if (err instanceof ApiBusinessError) {
+                setSyncBadge('<span class="material-symbols-outlined text-[13px] text-red-500">error</span> 오류 확인');
+                throw err;
+            }
+            // 네트워크 에러일 때만 오프라인 재시도 큐에 보관
+            const queue = getPendingQueue();
+            queue.push(payload);
+            savePendingQueue(queue);
+            setSyncBadge(`<span class="material-symbols-outlined text-[13px] text-amber-500">cloud_off</span> 대기 보관 (${queue.length})`);
+            showToast('통신이 불안정해 기기에 임시 보관했습니다. 연결 복구 시 자동 반영됩니다.', 'warning');
+            return { success: true, queuedOffline: true };
+        } finally {
+            pendingWriteCount = Math.max(0, pendingWriteCount - 1);
+            if (pendingWriteCount === 0) updateMobileSyncIcon(false);
+        }
+    });
+
+    writePromiseChain = task.catch(() => {});
+    return task;
+}
+
+async function loadAllData() {
+    updateMobileSyncIcon(true);
+    setSyncBadge('<span class="material-symbols-outlined text-[13px] animate-spin">sync</span> 불러오는 중');
+    try {
+        await flushPendingQueue();
+        const res = await apiRequest({ action: 'readAll' });
+        applyServerState(res);
+        const modeText = isDemoMode() ? '로컬 데모 저장' : '실시간 동기화됨';
+        setSyncBadge(`<span class="material-symbols-outlined text-[13px] text-emerald-500">cloud_done</span> ${modeText}`);
+        if (typeof renderActiveView === 'function') renderActiveView();
+        return res;
+    } catch (err) {
+        if (err instanceof ApiBusinessError) {
+            showToast(formatBusinessErrorMsg(err), 'error');
+        } else {
+            setSyncBadge('<span class="material-symbols-outlined text-[13px] text-amber-500">cloud_off</span> 오프라인');
+        }
+        throw err;
+    } finally {
+        updateMobileSyncIcon(false);
+    }
+}
+
+function submitBatchTransaction(payload) {
+    return enqueueOrExecuteWrite({ action: 'batchTransaction', ...payload });
+}
+
+function submitAdjustItem(payload) {
+    return enqueueOrExecuteWrite({ action: 'adjustItem', ...payload });
+}
+
+function submitMoveItem(payload) {
+    return enqueueOrExecuteWrite({ action: 'moveItem', ...payload });
+}
+
+function submitUpsertItem(payload) {
+    return enqueueOrExecuteWrite({ action: 'upsertItem', ...payload });
+}
+
+function submitDeleteItem(itemId, worker) {
+    return enqueueOrExecuteWrite({ action: 'deleteItem', itemId, worker, txId: generateId('DEL') });
+}
+
+function submitUndoTransaction(targetTxId, worker) {
+    return enqueueOrExecuteWrite({ action: 'undoTransaction', targetTxId, worker });
+}
+
+function submitBulkImport(rows, mode, worker) {
+    return enqueueOrExecuteWrite({ action: 'bulkImport', rows, mode, worker });
+}
+
+function submitSaveConfig(cfg) {
+    return enqueueOrExecuteWrite({ action: 'saveConfig', ...cfg });
+}
+
+function submitChangePin(currentPin, newPin) {
+    return enqueueOrExecuteWrite({ action: 'changePin', currentPin, newPin });
+}
+
+// [Module: pin_lock.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 팀 공용 PIN 잠금 모듈 (pin_lock.js)
+// ============================================================================
+
+let pinInputBuffer = '';
+let expectedPinLength = Number(localStorage.getItem('wh_expected_pin_len') || '4') || 4;
+let isVerifyingPin = false;
+
+function updatePinDotsDisplay() {
+    const row = document.getElementById('pin-dots-row');
+    if (!row) return;
+    const dotCount = Math.max(4, Math.min(8, Math.max(expectedPinLength, pinInputBuffer.length)));
+    let html = '';
+    for (let i = 0; i < dotCount; i++) {
+        const filled = i < pinInputBuffer.length ? 'filled' : '';
+        html += `<span class="pin-dot ${filled}"></span>`;
+    }
+    row.innerHTML = html;
+}
+
+function updatePinScreenMeta() {
+    const demoBadge = document.getElementById('pin-demo-badge');
+    const serverLabel = document.getElementById('pin-server-status-label');
+    if (isDemoMode()) {
+        if (demoBadge) demoBadge.classList.remove('hidden');
+        if (serverLabel) serverLabel.textContent = 'Google Apps Script 서버 URL 연결';
+        try {
+            const db = loadDemoDb();
+            expectedPinLength = String(db.pin || '1234').trim().length || 4;
+        } catch (e) {
+            expectedPinLength = 4;
+        }
+    } else {
+        if (demoBadge) demoBadge.classList.add('hidden');
+        if (serverLabel) serverLabel.textContent = '연결된 서버 URL 변경';
+    }
+    updatePinDotsDisplay();
+}
+
+async function fetchRemotePinLength() {
+    if (isDemoMode()) return;
+    try {
+        const res = await fetch(`${getScriptUrl()}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data && typeof data.pinLength === 'number' && data.pinLength >= 4 && data.pinLength <= 8) {
+            expectedPinLength = data.pinLength;
+            localStorage.setItem('wh_expected_pin_len', String(expectedPinLength));
+            updatePinDotsDisplay();
+        }
+    } catch (e) {}
+}
+
+function showPinLockScreen(errorMsg) {
+    whState.isUnlocked = false;
+    pinInputBuffer = '';
+    const screen = document.getElementById('pin-lock-screen');
+    const errEl = document.getElementById('pin-error-msg');
+    if (screen) screen.classList.remove('hidden');
+    if (errEl) errEl.textContent = errorMsg || '';
+    updatePinScreenMeta();
+    fetchRemotePinLength();
+}
+
+function hidePinLockScreen() {
+    whState.isUnlocked = true;
+    const screen = document.getElementById('pin-lock-screen');
+    if (screen) screen.classList.add('hidden');
+}
+
+function handleUnauthorizedPin() {
+    clearStoredPin();
+    showPinLockScreen('PIN이 변경되었거나 올바르지 않습니다. 다시 입력하세요.');
+}
+
+function lockWarehouseApp() {
+    clearStoredPin();
+    showPinLockScreen('');
+    showToast('창고 앱이 잠금 상태로 전환되었습니다.', 'info');
+}
+
+function pinKeyPress(digit) {
+    if (isVerifyingPin) return;
+    if (pinInputBuffer.length >= 8) return;
+    const errEl = document.getElementById('pin-error-msg');
+    if (errEl) errEl.textContent = '';
+
+    pinInputBuffer += String(digit);
+    updatePinDotsDisplay();
+
+    if (pinInputBuffer.length === expectedPinLength) {
+        verifyAndUnlockPin();
+    }
+}
+
+function pinBackspace() {
+    if (isVerifyingPin) return;
+    if (pinInputBuffer.length > 0) {
+        pinInputBuffer = pinInputBuffer.slice(0, -1);
+        updatePinDotsDisplay();
+    }
+}
+
+function pinClear() {
+    if (isVerifyingPin) return;
+    pinInputBuffer = '';
+    const errEl = document.getElementById('pin-error-msg');
+    if (errEl) errEl.textContent = '';
+    updatePinDotsDisplay();
+}
+
+async function verifyAndUnlockPin() {
+    if (isVerifyingPin) return;
+    if (pinInputBuffer.length < 4) {
+        const errEl = document.getElementById('pin-error-msg');
+        if (errEl) errEl.textContent = 'PIN 4자리 이상을 입력하세요.';
+        return;
+    }
+
+    const candidate = pinInputBuffer;
+    const btn = document.getElementById('pin-submit-btn');
+    const errEl = document.getElementById('pin-error-msg');
+    const dotsRow = document.getElementById('pin-dots-row');
+
+    isVerifyingPin = true;
+    if (btn) btn.disabled = true;
+
+    try {
+        await apiRequest({ action: 'verifyPin', pin: candidate });
+        setStoredPin(candidate);
+        expectedPinLength = candidate.length;
+        localStorage.setItem('wh_expected_pin_len', String(expectedPinLength));
+        hidePinLockScreen();
+        await loadAllData();
+        if (typeof renderActiveView === 'function') renderActiveView();
+    } catch (err) {
+        if (dotsRow) {
+            dotsRow.classList.remove('pin-shake');
+            void dotsRow.offsetWidth;
+            dotsRow.classList.add('pin-shake');
+        }
+        if (errEl) {
+            errEl.textContent = err instanceof ApiBusinessError && err.code === 'UNAUTHORIZED_PIN'
+                ? 'PIN 번호가 일치하지 않습니다.'
+                : '서버 연결에 실패했습니다. 네트워크나 URL을 확인하세요.';
+        }
+        pinInputBuffer = '';
+        updatePinDotsDisplay();
+    } finally {
+        isVerifyingPin = false;
+        if (btn) btn.disabled = false;
+    }
+}
+
+function openQuickScriptUrlModal() {
+    const modal = document.getElementById('quick-script-url-modal');
+    const input = document.getElementById('quick-script-url-input');
+    if (input) input.value = getScriptUrl();
+    if (modal) modal.classList.remove('hidden');
+}
+
+function closeQuickScriptUrlModal() {
+    const modal = document.getElementById('quick-script-url-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+function saveQuickScriptUrl() {
+    const input = document.getElementById('quick-script-url-input');
+    const val = (input ? input.value : '').trim();
+    if (val && !val.startsWith('https://script.google.com/')) {
+        showToast('올바른 Google Apps Script URL(https://script.google.com/...)을 입력하세요.', 'error');
+        return;
+    }
+    if (val) {
+        localStorage.setItem(WH_STORAGE_KEYS.SCRIPT_URL, val);
+        localStorage.removeItem(WH_STORAGE_KEYS.FORCE_DEMO);
+    } else {
+        localStorage.removeItem(WH_STORAGE_KEYS.SCRIPT_URL);
+        localStorage.setItem(WH_STORAGE_KEYS.FORCE_DEMO, '1');
+    }
+
+    closeQuickScriptUrlModal();
+    updatePinScreenMeta();
+    fetchRemotePinLength();
+    showToast(val ? '서버 URL이 연결되었습니다. 공용 PIN을 입력하세요.' : '로컬 데모 모드로 전환되었습니다.', 'success');
+}
+
+async function initPinLock() {
+    const savedPin = getStoredPin();
+    updatePinScreenMeta();
+
+    if (!savedPin) {
+        showPinLockScreen('');
+        return;
+    }
+
+    hidePinLockScreen();
+    try {
+        await loadAllData();
+    } catch (err) {
+        // UNAUTHORIZED_PIN이면 apiRequest 내부에서 handleUnauthorizedPin이 이미 잠금 화면으로 복귀시킴
+    }
+}
+
+document.addEventListener('keydown', function(ev) {
+    const screen = document.getElementById('pin-lock-screen');
+    const quickModal = document.getElementById('quick-script-url-modal');
+    if (!screen || screen.classList.contains('hidden')) return;
+    if (quickModal && !quickModal.classList.contains('hidden')) return;
+
+    if (/^\d$/.test(ev.key)) {
+        ev.preventDefault();
+        pinKeyPress(ev.key);
+    } else if (ev.key === 'Backspace') {
+        ev.preventDefault();
+        pinBackspace();
+    } else if (ev.key === 'Enter') {
+        ev.preventDefault();
+        verifyAndUnlockPin();
+    } else if (ev.key === 'Escape') {
+        ev.preventDefault();
+        pinClear();
+    }
+});
+
+// [Module: rack_view.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 3단 랙 시각화 및 층 입장 뷰 (rack_view.js)
+// ============================================================================
+
+function parseUrlRoute() {
+    try {
+        const params = new URLSearchParams(window.location.search);
+        const r = (params.get('rack') || '').trim().toUpperCase();
+        const f = parseInt(params.get('floor') || '', 10);
+        if (RACKS.includes(r)) {
+            whState.activeRack = r;
+        }
+        if (f >= 1 && f <= 3) {
+            whState.activeFloor = f;
+            whState.showAllFloors = false;
+        }
+    } catch (e) {}
+}
+
+function updateUrlQuery() {
+    try {
+        const url = new URL(window.location.href);
+        url.searchParams.set('rack', whState.activeRack);
+        if (whState.activeFloor >= 1 && whState.activeFloor <= 3) {
+            url.searchParams.set('floor', String(whState.activeFloor));
+        } else {
+            url.searchParams.delete('floor');
+        }
+        window.history.replaceState({}, '', url.toString());
+    } catch (e) {}
+}
+
+function updateMobileHeaderLocation() {
+    const el = document.getElementById('mobile-header-loc');
+    if (!el) return;
+    if (whState.activeView !== 'rack') {
+        const map = { search: '자재 검색', overview: '전체 창고', history: '입출고 이력', settings: '설정' };
+        el.textContent = map[whState.activeView] || '창고';
+        return;
+    }
+    el.textContent = whState.activeFloor
+        ? `${whState.activeRack}-${whState.activeFloor} (${whState.activeFloor}층)`
+        : `RACK ${whState.activeRack}`;
+}
+
+function selectRack(rack) {
+    if (!RACKS.includes(rack)) return;
+    whState.activeRack = rack;
+    whState.activeFloor = null;
+    whState.showAllFloors = false;
+    updateUrlQuery();
+    updateMobileHeaderLocation();
+    renderRackSwitcher();
+    renderRackView();
+}
+
+function selectFloor(floor) {
+    const f = Number(floor);
+    if (f < 1 || f > 3) return;
+    whState.activeFloor = f;
+    whState.showAllFloors = false;
+    updateUrlQuery();
+    updateMobileHeaderLocation();
+    renderRackView();
+}
+
+function backToRackVisual() {
+    whState.activeFloor = null;
+    whState.showAllFloors = false;
+    updateUrlQuery();
+    updateMobileHeaderLocation();
+    renderRackView();
+}
+
+function toggleShowAllFloors() {
+    whState.showAllFloors = !whState.showAllFloors;
+    if (whState.showAllFloors) {
+        whState.activeFloor = null;
+    }
+    updateUrlQuery();
+    updateMobileHeaderLocation();
+    renderRackView();
+}
+
+function setActionMode(mode) {
+    whState.actionMode = mode === 'IN' ? 'IN' : 'OUT';
+    const outBtn = document.getElementById('mode-btn-out');
+    const inBtn = document.getElementById('mode-btn-in');
+    if (outBtn && inBtn) {
+        if (whState.actionMode === 'OUT') {
+            outBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 bg-primary text-white shadow-sm';
+            inBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 text-text-muted';
+        } else {
+            outBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 text-text-muted';
+            inBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
+        }
+    }
+
+    // 출고 전환 시 현재 재고를 초과해 담긴 항목이 있으면 안전하게 클램프
+    if (whState.actionMode === 'OUT') {
+        Object.keys(whState.tray).forEach(id => {
+            const item = whState.items.find(it => it.itemId === id);
+            const maxQty = item ? (Number(item.qty) || 0) : 0;
+            if (maxQty <= 0) delete whState.tray[id];
+            else if (whState.tray[id] > maxQty) whState.tray[id] = maxQty;
+        });
+    }
+
+    renderRackView();
+    if (typeof renderFloatingTrayBar === 'function') renderFloatingTrayBar();
+}
+
+function isLowStock(item) {
+    const qty = Number(item.qty) || 0;
+    const min = Number(item.minStock) || 0;
+    return qty === 0 || (min > 0 && qty <= min);
+}
+
+function renderPlannedDateBadge(dateStr) {
+    const norm = normalizeDateStr(dateStr);
+    if (!norm) return '';
+    const diff = getDaysUntil(norm);
+    let cls = 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300 border-border';
+    let label = `출고예정 ${norm}`;
+    if (diff !== null) {
+        if (diff < 0) {
+            cls = 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30';
+            label = `예정지연 (${norm})`;
+        } else if (diff === 0) {
+            cls = 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30';
+            label = `오늘 출고예정`;
+        } else if (diff <= 3) {
+            cls = 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
+            label = `D-${diff} (${norm.slice(5)})`;
+        }
+    }
+    return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-md text-[10px] font-extrabold border ${cls}">
+        <span class="material-symbols-outlined text-[12px]">event</span>${escHtml(label)}
+    </span>`;
+}
+
+function renderRackSwitcher() {
+    const el = document.getElementById('rack-switcher');
+    if (!el) return;
+
+    el.innerHTML = RACKS.map(r => {
+        const rackItems = whState.items.filter(it => it.rack === r);
+        const lowCount = rackItems.filter(isLowStock).length;
+        const activeCls = whState.activeRack === r ? 'active' : '';
+        const dotHtml = lowCount > 0
+            ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-surface" title="재고 부족 ${lowCount}종"></span>`
+            : '';
+        return `
+            <button type="button" data-rack-pill="${r}" onclick="selectRack('${r}')" class="rack-pill ${activeCls}">
+                <span>${r}</span>
+                <span class="text-[9px] font-bold opacity-75 leading-none mt-0.5">${rackItems.length}종</span>
+                ${dotHtml}
+            </button>
+        `;
+    }).join('');
+}
+
+function getFloorLabelText(floor) {
+    if (floor === 3) return '3층 · 상단';
+    if (floor === 2) return '2층 · 중단';
+    return '1층 · 하단';
+}
+
+function renderRackView() {
+    updateMobileHeaderLocation();
+    renderRackSwitcher();
+
+    const visualBox = document.getElementById('rack-visual-container');
+    const floorBox = document.getElementById('floor-items-container');
+    const allBtn = document.getElementById('toggle-all-floors-btn');
+    if (!visualBox || !floorBox) return;
+
+    if (allBtn) {
+        allBtn.innerHTML = whState.showAllFloors
+            ? '<span class="material-symbols-outlined text-[16px]">unfold_less</span><span>3단 랙 그림</span>'
+            : '<span class="material-symbols-outlined text-[16px]">unfold_more</span><span>전체 층 보기</span>';
+    }
+
+    const rack = whState.activeRack;
+    const rackItems = whState.items.filter(it => it.rack === rack);
+    const floors = getOrderedFloors();
+
+    // 1) 3단 랙 그래픽 뷰
+    if (whState.activeFloor === null && !whState.showAllFloors) {
+        floorBox.classList.add('hidden');
+        visualBox.classList.remove('hidden');
+
+        const lowCount = rackItems.filter(isLowStock).length;
+        const totalQty = rackItems.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+
+        const shelvesHtml = floors.map(floor => {
+            const items = rackItems.filter(it => Number(it.floor) === floor);
+            const floorLow = items.filter(isLowStock).length;
+            const chipsHtml = items.length > 0
+                ? items.map(it => {
+                    const low = isLowStock(it);
+                    const chipCls = Number(it.qty) === 0
+                        ? 'bg-red-500/12 text-red-700 dark:text-red-300 border-red-500/30'
+                        : (low
+                            ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30'
+                            : 'bg-background text-text-main border-border');
+                    const trayQty = whState.tray[it.itemId] || 0;
+                    const trayTag = trayQty > 0 ? `<span class="ml-1 px-1 rounded bg-primary text-white text-[9px]">${trayQty}</span>` : '';
+                    return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold ${chipCls}">
+                        <span class="truncate max-w-[140px]">${escHtml(it.name)}</span>
+                        <span class="font-black qty-num opacity-80">${Number(it.qty)}${escHtml(it.unit)}</span>
+                        ${trayTag}
+                    </span>`;
+                }).join('')
+                : `<span class="text-xs font-semibold text-text-muted">보관된 품목 없음 · 터치하여 추가</span>`;
+
+            return `
+                <div class="rack-shelf-slot">
+                    <div role="button" tabindex="0" data-shelf-card="${rack}-${floor}" onclick="selectFloor(${floor})" class="rack-shelf-card">
+                        <div class="flex items-center justify-between gap-2 mb-2.5">
+                            <div class="flex items-center gap-2">
+                                <span class="px-2.5 py-1 rounded-lg bg-primary text-white text-xs font-black tracking-tight">${rack}-${floor}</span>
+                                <span class="text-sm font-black text-text-main">${getFloorLabelText(floor)}</span>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                ${floorLow > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">부족 ${floorLow}</span>` : ''}
+                                <span class="px-2 py-0.5 rounded-full bg-background border border-border text-[11px] font-extrabold text-text-muted">${items.length}종</span>
+                                <span class="material-symbols-outlined text-[20px] text-primary">chevron_right</span>
+                            </div>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5">${chipsHtml}</div>
+                    </div>
+                    <div class="rack-shelf-beam"></div>
+                </div>
+            `;
+        }).join('');
+
+        const onboardingCard = whState.items.length === 0 ? `
+            <div class="mb-3 bg-primary/5 border-2 border-dashed border-primary/35 rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-start gap-2.5">
+                    <span class="material-symbols-outlined text-primary text-[22px] flex-shrink-0 mt-0.5">rocket_launch</span>
+                    <div class="min-w-0">
+                        <h3 class="text-sm font-black text-text-main">최초 창고 세팅 안내</h3>
+                        <p class="text-xs font-semibold text-text-muted mt-0.5 leading-relaxed">아직 등록된 자재가 없습니다. 기존 엑셀 33개 품목을 붙여넣어 한 번에 이관하세요.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="openImportModal()" class="px-3.5 py-2 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black flex items-center gap-1 shadow-sm">
+                        <span class="material-symbols-outlined text-[16px]">upload_file</span>
+                        <span>엑셀 일괄 가져오기</span>
+                    </button>
+                    <button type="button" onclick="openAddItemModal('${rack}', 1)" class="px-3.5 py-2 rounded-xl bg-surface border border-border hover:border-primary text-xs font-black flex items-center gap-1">
+                        <span class="material-symbols-outlined text-[16px]">add_circle</span>
+                        <span>직접 품목 등록</span>
+                    </button>
+                </div>
+            </div>
+        ` : '';
+
+        visualBox.innerHTML = `
+            ${onboardingCard}
+            <div class="bg-surface border border-border rounded-2xl p-3.5 md:p-5 shadow-sm">
+                <div class="flex items-center justify-between gap-2 mb-3.5">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-10 h-10 rounded-xl bg-primary text-white font-black text-xl flex items-center justify-center shadow-md">${rack}</div>
+                        <div>
+                            <h2 class="text-lg font-black leading-tight">RACK ${rack}</h2>
+                            <p class="text-[11px] font-bold text-text-muted">총 ${rackItems.length}종 · 합계 ${totalQty} · 층을 터치해 입장하세요</p>
+                        </div>
+                    </div>
+                    ${lowCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-black">주의 ${lowCount}종</span>` : ''}
+                </div>
+
+                <div class="rack-frame">${shelvesHtml}</div>
+            </div>
+        `;
+        return;
+    }
+
+    // 2) 층 입장 뷰 또는 전체 층 펼침 뷰
+    visualBox.classList.add('hidden');
+    floorBox.classList.remove('hidden');
+
+    const targetFloors = whState.showAllFloors ? floors : [whState.activeFloor];
+    const floorPills = floors.map(f => {
+        const isOn = !whState.showAllFloors && whState.activeFloor === f;
+        return `<button type="button" onclick="selectFloor(${f})" class="px-2.5 py-1 rounded-lg text-xs font-black border transition-all ${isOn ? 'bg-primary text-white border-primary' : 'bg-background text-text-muted border-border hover:text-text-main'}">${rack}-${f}</button>`;
+    }).join('');
+
+    const headerBar = `
+        <div class="bg-surface border border-border rounded-2xl p-3 shadow-sm flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+                <button type="button" onclick="backToRackVisual()" class="px-2.5 py-1.5 rounded-xl bg-background border border-border hover:border-primary text-xs font-black flex items-center gap-1">
+                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                    <span>3단 랙</span>
+                </button>
+                <div class="flex items-center gap-1.5">
+                    <span class="text-base font-black text-primary">${whState.showAllFloors ? `RACK ${rack} 전체` : `${rack}-${whState.activeFloor}`}</span>
+                    <span class="text-xs font-bold text-text-muted">${whState.showAllFloors ? '1~3층 전체' : getFloorLabelText(whState.activeFloor)}</span>
+                </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+                ${floorPills}
+                <button type="button" onclick="openAddItemModal('${rack}', ${whState.activeFloor || 1})" class="ml-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-black flex items-center gap-0.5">
+                    <span class="material-symbols-outlined text-[15px]">add</span>추가
+                </button>
+            </div>
+        </div>
+    `;
+
+    const sectionsHtml = targetFloors.map(floor => {
+        const items = rackItems.filter(it => Number(it.floor) === floor);
+        const cardsHtml = items.length > 0
+            ? items.map(renderItemActionCard).join('')
+            : `<div class="bg-surface border border-dashed border-border rounded-2xl p-6 text-center space-y-2">
+                    <p class="text-xs font-bold text-text-muted">${rack}-${floor} 선반에 등록된 자재가 없습니다.</p>
+                    <button type="button" onclick="openAddItemModal('${rack}', ${floor})" class="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-black">이 층에 자재 등록하기</button>
+               </div>`;
+
+        return `
+            <div class="space-y-2.5">
+                ${whState.showAllFloors ? `<div class="flex items-center justify-between px-1 pt-1">
+                    <span class="text-xs font-black text-primary">${rack}-${floor} (${getFloorLabelText(floor)})</span>
+                    <span class="text-[11px] font-bold text-text-muted">${items.length}종</span>
+                </div>` : ''}
+                ${cardsHtml}
+            </div>
+        `;
+    }).join('');
+
+    floorBox.innerHTML = headerBar + sectionsHtml;
+}
+
+function renderItemActionCard(item) {
+    const qty = Number(item.qty) || 0;
+    const min = Number(item.minStock) || 0;
+    const trayVal = whState.tray[item.itemId] || 0;
+    const isOut = whState.actionMode === 'OUT';
+    const predictedQty = isOut ? (qty - trayVal) : (qty + trayVal);
+    const low = isLowStock(item);
+
+    let stockBadge = '';
+    if (qty === 0) {
+        stockBadge = `<span class="px-2 py-0.5 rounded-md bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-black">재고 없음</span>`;
+    } else if (low) {
+        stockBadge = `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">부족 (안전 ${min})</span>`;
+    }
+
+    const activeBorder = trayVal > 0
+        ? (isOut ? 'border-primary ring-2 ring-primary/15' : 'border-emerald-600 ring-2 ring-emerald-500/15')
+        : 'border-border';
+
+    const disablePlus = isOut && trayVal >= qty;
+    const disableMinus = trayVal <= 0;
+
+    return `
+        <div data-item-card="${escHtml(item.itemId)}" class="bg-surface border-2 ${activeBorder} rounded-2xl p-3.5 shadow-sm transition-all">
+            <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span class="px-2 py-0.5 rounded-md bg-background border border-border text-[10px] font-black text-text-muted">${escHtml(item.rack)}-${Number(item.floor)}</span>
+                        ${stockBadge}
+                        ${renderPlannedDateBadge(item.plannedOutDate)}
+                    </div>
+                    <h3 class="text-[15px] font-black text-text-main leading-snug break-words">${escHtml(item.name)}</h3>
+                    ${item.purpose ? `<p class="text-xs font-semibold text-text-muted mt-0.5 break-words">${escHtml(item.purpose)}</p>` : ''}
+                </div>
+                <button type="button" onclick="openEditItemModal('${escHtml(item.itemId)}')" class="p-2 -mr-1 -mt-1 rounded-xl text-text-muted hover:text-primary hover:bg-background flex-shrink-0" title="품목 수정 / 이동 / 실사">
+                    <span class="material-symbols-outlined text-[20px]">tune</span>
+                </button>
+            </div>
+
+            <div class="mt-3 pt-3 border-t border-border flex items-center justify-between gap-2">
+                <div>
+                    <div class="text-[11px] font-bold text-text-muted">현재 재고</div>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-xl font-black qty-num ${qty === 0 ? 'text-red-600 dark:text-red-400' : 'text-text-main'}">${qty}</span>
+                        <span class="text-xs font-extrabold text-text-muted">${escHtml(item.unit)}</span>
+                        ${trayVal > 0 ? `<span class="text-xs font-black ${isOut ? 'text-primary' : 'text-emerald-600 dark:text-emerald-400'} qty-num">→ ${predictedQty}</span>` : ''}
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-1.5">
+                    <button type="button" data-stepper-minus="${escHtml(item.itemId)}" onclick="adjustTrayQty('${escHtml(item.itemId)}', -1)" ${disableMinus ? 'disabled' : ''} class="stepper-btn border border-border bg-background text-text-main disabled:opacity-35">
+                        <span class="material-symbols-outlined text-[22px]">remove</span>
+                    </button>
+                    <div class="w-12 text-center">
+                        <div class="text-[9px] font-extrabold text-text-muted leading-none">${isOut ? '출고' : '입고'}</div>
+                        <div data-stepper-val="${escHtml(item.itemId)}" class="text-lg font-black qty-num ${trayVal > 0 ? (isOut ? 'text-primary' : 'text-emerald-600 dark:text-emerald-400') : 'text-text-muted'}">${trayVal}</div>
+                    </div>
+                    <button type="button" data-stepper-plus="${escHtml(item.itemId)}" onclick="adjustTrayQty('${escHtml(item.itemId)}', 1)" ${disablePlus ? 'disabled' : ''} class="stepper-btn ${isOut ? 'bg-primary text-white' : 'bg-emerald-600 text-white'} disabled:opacity-35 shadow-sm">
+                        <span class="material-symbols-outlined text-[22px]">add</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
+}
+
+function adjustTrayQty(itemId, delta) {
+    const item = whState.items.find(it => it.itemId === itemId);
+    if (!item) return;
+
+    const current = whState.tray[itemId] || 0;
+    let next = current + delta;
+
+    if (whState.actionMode === 'OUT') {
+        const maxQty = Number(item.qty) || 0;
+        if (next > maxQty) {
+            showToast(`현재 재고(${maxQty} ${item.unit})보다 많이 출고할 수 없습니다.`, 'warning');
+            next = maxQty;
+        }
+    }
+
+    if (next <= 0) {
+        delete whState.tray[itemId];
+    } else {
+        whState.tray[itemId] = next;
+    }
+
+    renderRackView();
+    if (typeof renderFloatingTrayBar === 'function') renderFloatingTrayBar();
+}
+
+// [Module: tray_modal.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 플로팅 트레이 & 출고/입고 확정 (tray_modal.js)
+// ============================================================================
+
+let selectedReasonPreset = '';
+
+function getTrayEntries() {
+    return Object.entries(whState.tray)
+        .filter(([, q]) => Number(q) > 0)
+        .map(([itemId, q]) => {
+            const item = whState.items.find(it => it.itemId === itemId);
+            return item ? { item, qty: Number(q) } : null;
+        })
+        .filter(Boolean);
+}
+
+function renderFloatingTrayBar() {
+    const bar = document.getElementById('floating-tray-bar');
+    if (!bar) return;
+
+    const entries = getTrayEntries();
+    if (entries.length === 0) {
+        bar.classList.add('hidden');
+        return;
+    }
+
+    const totalSum = entries.reduce((acc, e) => acc + e.qty, 0);
+    const isOut = whState.actionMode === 'OUT';
+
+    const badge = document.getElementById('tray-mode-badge');
+    const summary = document.getElementById('tray-summary-text');
+    const preview = document.getElementById('tray-items-preview');
+
+    if (badge) {
+        badge.textContent = isOut ? '출고 대기' : '입고 대기';
+        badge.className = `px-2 py-0.5 rounded-md text-[10px] font-black ${isOut ? 'bg-primary text-white' : 'bg-emerald-600 text-white'}`;
+    }
+    if (summary) {
+        summary.textContent = `${entries.length}종 ${totalSum}개 ${isOut ? '출고' : '입고'} 준비`;
+    }
+    if (preview) {
+        preview.textContent = entries.map(e => `${e.item.name} (${e.qty}${e.item.unit})`).join(' · ');
+    }
+
+    bar.classList.remove('hidden');
+}
+
+function clearTray() {
+    whState.tray = {};
+    renderFloatingTrayBar();
+    if (typeof renderRackView === 'function') renderRackView();
+}
+
+function renderTrayWorkerChips() {
+    const box = document.getElementById('tray-worker-chips');
+    if (!box) return;
+    const members = whState.config.teamMembers || DEFAULT_TEAM_MEMBERS;
+    box.innerHTML = members.map(name => {
+        const isOn = whState.currentWorker === name;
+        return `<button type="button" data-worker-chip="${escHtml(name)}" onclick="selectWorkerChip('${escHtml(name)}')" class="px-3 py-1.5 rounded-full text-xs font-extrabold border transition-all ${isOn ? 'bg-primary border-primary text-white shadow-sm' : 'bg-background border-border text-text-main hover:border-primary'}">${escHtml(name)}</button>`;
+    }).join('');
+}
+
+function selectWorkerChip(name) {
+    whState.currentWorker = name;
+    localStorage.setItem(WH_STORAGE_KEYS.WORKER, name);
+    const customInput = document.getElementById('tray-worker-custom');
+    if (customInput) customInput.value = '';
+    renderTrayWorkerChips();
+    if (typeof updateWorkerDisplay === 'function') updateWorkerDisplay();
+}
+
+function renderTrayReasonChips() {
+    const box = document.getElementById('tray-reason-chips');
+    if (!box) return;
+    const presets = whState.config.reasonPresets || DEFAULT_REASONS;
+    box.innerHTML = presets.map(r => {
+        const isOn = selectedReasonPreset === r;
+        return `<button type="button" onclick="selectReasonChip('${escHtml(r)}')" class="px-3 py-1.5 rounded-full text-xs font-bold border transition-all ${isOn ? 'bg-slate-800 dark:bg-slate-200 text-white dark:text-slate-900 border-transparent' : 'bg-background border-border text-text-muted hover:text-text-main'}">${escHtml(r)}</button>`;
+    }).join('');
+}
+
+function selectReasonChip(reason) {
+    selectedReasonPreset = reason;
+    const input = document.getElementById('tray-reason-input');
+    if (input) input.value = reason;
+    renderTrayReasonChips();
+}
+
+function openTrayConfirmModal() {
+    const entries = getTrayEntries();
+    if (entries.length === 0) {
+        showToast('먼저 수량을 1개 이상 선택하세요.', 'warning');
+        return;
+    }
+
+    const modal = document.getElementById('tray-confirm-modal');
+    const titleEl = document.getElementById('tray-modal-title');
+    const itemsBox = document.getElementById('tray-confirm-items');
+    const submitBtn = document.getElementById('tray-submit-btn');
+    const isOut = whState.actionMode === 'OUT';
+
+    if (titleEl) {
+        titleEl.innerHTML = `<span class="material-symbols-outlined ${isOut ? 'text-primary' : 'text-emerald-600'}">fact_check</span><span>${isOut ? '출고 최종 확정' : '입고 / 반납 최종 확정'}</span>`;
+    }
+    if (submitBtn) {
+        submitBtn.className = `flex-1 py-3 rounded-xl ${isOut ? 'bg-primary hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white text-sm font-black shadow-md flex items-center justify-center gap-1.5`;
+        submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">check_circle</span><span>${entries.length}종 ${isOut ? '출고' : '입고'} 반영</span>`;
+    }
+
+    if (itemsBox) {
+        itemsBox.innerHTML = entries.map(({ item, qty }) => {
+            const before = Number(item.qty) || 0;
+            const after = isOut ? (before - qty) : (before + qty);
+            return `
+                <div class="p-3 rounded-xl bg-background border border-border flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="text-[10px] font-black text-text-muted">${escHtml(item.rack)}-${Number(item.floor)}</div>
+                        <div class="text-xs font-black text-text-main truncate">${escHtml(item.name)}</div>
+                    </div>
+                    <div class="text-right flex-shrink-0">
+                        <div class="text-xs font-black ${isOut ? 'text-primary' : 'text-emerald-600 dark:text-emerald-400'} qty-num">${isOut ? '-' : '+'}${qty} ${escHtml(item.unit)}</div>
+                        <div class="text-[10px] font-bold text-text-muted qty-num">${before} → ${after}</div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+    }
+
+    selectedReasonPreset = '';
+    const reasonInput = document.getElementById('tray-reason-input');
+    if (reasonInput) reasonInput.value = '';
+    const workerCustom = document.getElementById('tray-worker-custom');
+    if (workerCustom) {
+        const members = whState.config.teamMembers || DEFAULT_TEAM_MEMBERS;
+        workerCustom.value = whState.currentWorker && !members.includes(whState.currentWorker) ? whState.currentWorker : '';
+    }
+
+    renderTrayWorkerChips();
+    renderTrayReasonChips();
+    if (modal) modal.classList.remove('hidden');
+}
+
+function closeTrayConfirmModal() {
+    const modal = document.getElementById('tray-confirm-modal');
+    if (modal) modal.classList.add('hidden');
+}
+
+async function submitTrayTransaction() {
+    const entries = getTrayEntries();
+    if (entries.length === 0) return;
+
+    const customWorker = (document.getElementById('tray-worker-custom')?.value || '').trim();
+    const worker = customWorker || whState.currentWorker;
+    if (!worker) {
+        showToast('작업자 이름을 선택하거나 입력하세요.', 'warning');
+        return;
+    }
+
+    whState.currentWorker = worker;
+    localStorage.setItem(WH_STORAGE_KEYS.WORKER, worker);
+    if (typeof updateWorkerDisplay === 'function') updateWorkerDisplay();
+
+    const reason = (document.getElementById('tray-reason-input')?.value || '').trim();
+    const txType = whState.actionMode;
+    const txItems = entries.map(e => ({
+        itemId: e.item.itemId,
+        delta: e.qty,
+        txId: generateId('TX')
+    }));
+
+    const submitBtn = document.getElementById('tray-submit-btn');
+    if (submitBtn) submitBtn.disabled = true;
+
+    try {
+        const res = await submitBatchTransaction({
+            type: txType,
+            worker: worker,
+            reason: reason,
+            items: txItems
+        });
+
+        whState.tray = {};
+        closeTrayConfirmModal();
+        renderFloatingTrayBar();
+        if (typeof renderActiveView === 'function') renderActiveView();
+
+        const completedIds = (res && Array.isArray(res.txIds) && res.txIds.length > 0)
+            ? res.txIds
+            : txItems.map(x => x.txId);
+
+        const labelVerb = txType === 'OUT' ? '출고' : '입고';
+        if (res && res.queuedOffline) {
+            showToast(`${entries.length}종 ${labelVerb} 내역이 오프라인 큐에 저장되었습니다.`, 'info');
+        } else {
+            showToast(`${entries.length}종 ${labelVerb} 처리 완료 (${worker})`, 'success', {
+                label: '실행 취소',
+                onClick: () => undoLastBatch(completedIds)
+            });
+        }
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+        if (err instanceof ApiBusinessError && err.code === 'INSUFFICIENT_STOCK') {
+            await loadAllData().catch(() => {});
+        }
+    } finally {
+        if (submitBtn) submitBtn.disabled = false;
+    }
+}
+
+async function undoLastBatch(txIds) {
+    if (!Array.isArray(txIds) || txIds.length === 0) return;
+    const worker = whState.currentWorker || '취소';
+    try {
+        for (const txId of txIds) {
+            await submitUndoTransaction(txId, worker);
+        }
+        if (typeof renderActiveView === 'function') renderActiveView();
+        showToast('방금 처리한 작업이 취소되어 재고가 원복되었습니다.', 'info');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+// [Module: item_crud.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 품목 등록/수정, 위치 이동, 재고 실사 (item_crud.js)
+// ============================================================================
+
+let activeCrudTab = 'info';
+
+function switchCrudTab(tab) {
+    activeCrudTab = tab;
+    const tabs = ['info', 'move', 'adjust'];
+    tabs.forEach(t => {
+        const btn = document.querySelector(`[data-crud-tab="${t}"]`);
+        const panel = document.getElementById(`crud-panel-${t}`);
+        if (btn) {
+            btn.className = t === tab
+                ? 'flex-1 py-2.5 text-xs font-black border-b-2 border-primary text-primary'
+                : 'flex-1 py-2.5 text-xs font-black border-b-2 border-transparent text-text-muted';
+        }
+        if (panel) {
+            panel.classList.toggle('hidden', t !== tab);
+        }
+    });
+}
+
+function openAddItemModal(defaultRack, defaultFloor) {
+    const rack = RACKS.includes(defaultRack) ? defaultRack : whState.activeRack;
+    const floor = (Number(defaultFloor) >= 1 && Number(defaultFloor) <= 3) ? Number(defaultFloor) : (whState.activeFloor || 1);
+
+    document.getElementById('crud-modal-title').innerHTML = '<span class="material-symbols-outlined text-primary">add_box</span><span>신규 자재 등록</span>';
+    document.getElementById('crud-tabs-bar').classList.add('hidden');
+    document.getElementById('crud-delete-btn').classList.add('hidden');
+
+    document.getElementById('crud-item-id').value = '';
+    document.getElementById('crud-rack').value = rack;
+    document.getElementById('crud-floor').value = String(floor);
+    document.getElementById('crud-name').value = '';
+    document.getElementById('crud-qty').value = '1';
+    document.getElementById('crud-unit').value = 'EA';
+    document.getElementById('crud-min-stock').value = '1';
+    document.getElementById('crud-purpose').value = '';
+    document.getElementById('crud-planned-date').value = '';
+
+    switchCrudTab('info');
+    document.getElementById('item-crud-modal').classList.remove('hidden');
+}
+
+function openEditItemModal(itemId, initialTab) {
+    const item = whState.items.find(it => it.itemId === itemId);
+    if (!item) return;
+
+    document.getElementById('crud-modal-title').innerHTML = `<span class="material-symbols-outlined text-primary">inventory_2</span><span>${escHtml(item.name)}</span>`;
+    document.getElementById('crud-tabs-bar').classList.remove('hidden');
+    document.getElementById('crud-delete-btn').classList.remove('hidden');
+
+    document.getElementById('crud-item-id').value = item.itemId;
+    document.getElementById('crud-rack').value = item.rack;
+    document.getElementById('crud-floor').value = String(item.floor);
+    document.getElementById('crud-name').value = item.name;
+    document.getElementById('crud-qty').value = String(item.qty);
+    document.getElementById('crud-unit').value = item.unit || 'EA';
+    document.getElementById('crud-min-stock').value = String(item.minStock || 0);
+    document.getElementById('crud-purpose').value = item.purpose || '';
+    document.getElementById('crud-planned-date').value = normalizeDateStr(item.plannedOutDate);
+
+    // 위치 이동 탭 초기화
+    document.getElementById('move-current-loc').textContent = `${item.rack}-${item.floor} (${item.floor}층)`;
+    document.getElementById('move-to-rack').value = item.rack;
+    document.getElementById('move-to-floor').value = String(item.floor);
+    document.getElementById('move-reason').value = '';
+
+    // 실사 탭 초기화
+    document.getElementById('adjust-current-qty').textContent = `${item.qty} ${item.unit}`;
+    document.getElementById('adjust-new-qty').value = String(item.qty);
+    document.getElementById('adjust-reason').value = '정기 재고 실사';
+
+    switchCrudTab(initialTab || 'info');
+    document.getElementById('item-crud-modal').classList.remove('hidden');
+}
+
+function closeItemCrudModal() {
+    document.getElementById('item-crud-modal').classList.add('hidden');
+}
+
+async function saveItemFromModal() {
+    const itemId = document.getElementById('crud-item-id').value.trim();
+    const rack = document.getElementById('crud-rack').value;
+    const floor = Number(document.getElementById('crud-floor').value) || 1;
+    const name = document.getElementById('crud-name').value.trim();
+    const qty = Math.max(0, Number(document.getElementById('crud-qty').value) || 0);
+    const unit = document.getElementById('crud-unit').value.trim() || 'EA';
+    const minStock = Math.max(0, Number(document.getElementById('crud-min-stock').value) || 0);
+    const purpose = document.getElementById('crud-purpose').value.trim();
+    const plannedOutDate = normalizeDateStr(document.getElementById('crud-planned-date').value);
+
+    if (!name) {
+        showToast('품목명을 입력하세요.', 'warning');
+        return;
+    }
+
+    const worker = whState.currentWorker || '관리자';
+    try {
+        await submitUpsertItem({
+            item: { itemId, rack, floor, name, qty, unit, minStock, purpose, plannedOutDate },
+            worker: worker,
+            txId: generateId(itemId ? 'UPD' : 'ADD')
+        });
+        closeItemCrudModal();
+        if (typeof renderActiveView === 'function') renderActiveView();
+        showToast(itemId ? '품목 정보가 수정되었습니다.' : '신규 자재가 등록되었습니다.', 'success');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+async function moveItemLocation() {
+    const itemId = document.getElementById('crud-item-id').value.trim();
+    const toRack = document.getElementById('move-to-rack').value;
+    const toFloor = Number(document.getElementById('move-to-floor').value) || 1;
+    const reason = document.getElementById('move-reason').value.trim();
+
+    if (!itemId) return;
+    const item = whState.items.find(it => it.itemId === itemId);
+    if (item && item.rack === toRack && Number(item.floor) === toFloor) {
+        showToast('현재와 동일한 위치입니다.', 'warning');
+        return;
+    }
+
+    const worker = whState.currentWorker || '관리자';
+    try {
+        await submitMoveItem({
+            itemId: itemId,
+            toRack: toRack,
+            toFloor: toFloor,
+            reason: reason,
+            worker: worker,
+            txId: generateId('MOV')
+        });
+        closeItemCrudModal();
+        if (typeof renderActiveView === 'function') renderActiveView();
+        showToast(`${toRack}-${toFloor} 위치로 이동되었습니다.`, 'success');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+async function adjustItemStock() {
+    const itemId = document.getElementById('crud-item-id').value.trim();
+    const rawQty = document.getElementById('adjust-new-qty').value;
+    const newQty = Number(rawQty);
+    const reason = document.getElementById('adjust-reason').value.trim() || '정기 재고 실사';
+
+    if (!itemId || rawQty === '' || isNaN(newQty) || newQty < 0) {
+        showToast('유효한 실사 수량(0 이상)을 입력하세요.', 'warning');
+        return;
+    }
+
+    const worker = whState.currentWorker || '관리자';
+    try {
+        await submitAdjustItem({
+            itemId: itemId,
+            newQty: newQty,
+            reason: reason,
+            worker: worker,
+            txId: generateId('ADJ')
+        });
+        closeItemCrudModal();
+        if (typeof renderActiveView === 'function') renderActiveView();
+        showToast('실사 수량이 반영되었습니다.', 'success');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+async function confirmDeleteItem() {
+    const itemId = document.getElementById('crud-item-id').value.trim();
+    const item = whState.items.find(it => it.itemId === itemId);
+    if (!item) return;
+
+    if (!window.confirm(`"${item.name}" 품목을 창고 목록에서 삭제할까요? (이력은 보존됩니다)`)) {
+        return;
+    }
+
+    try {
+        await submitDeleteItem(itemId, whState.currentWorker || '관리자');
+        delete whState.tray[itemId];
+        closeItemCrudModal();
+        if (typeof renderFloatingTrayBar === 'function') renderFloatingTrayBar();
+        if (typeof renderActiveView === 'function') renderActiveView();
+        showToast('품목이 삭제되었습니다.', 'info');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+// [Module: history_dashboard.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 검색, 전체 창고 맵 & 입출고 이력 (history_dashboard.js)
+// ============================================================================
+
+function setSearchFilter(filter) {
+    whState.searchFilter = filter;
+    document.querySelectorAll('[data-search-filter]').forEach(btn => {
+        const active = btn.getAttribute('data-search-filter') === filter;
+        btn.className = active
+            ? 'px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white'
+            : 'px-3 py-1 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted';
+    });
+    renderSearchView();
+}
+
+function jumpToItemLocation(rack, floor) {
+    whState.activeRack = rack;
+    whState.activeFloor = Number(floor) || 1;
+    whState.showAllFloors = false;
+    switchView('rack');
+}
+
+function renderSearchView() {
+    const container = document.getElementById('search-results-container');
+    if (!container) return;
+
+    const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
+    const filtered = whState.items.filter(item => {
+        if (whState.searchFilter === 'low' && !isLowStock(item)) return false;
+        if (whState.searchFilter === 'planned' && !normalizeDateStr(item.plannedOutDate)) return false;
+        if (!query) return true;
+
+        const loc = `${item.rack}-${item.floor}`.toLowerCase();
+        const locCompact = `${item.rack}${item.floor}`.toLowerCase();
+        return (
+            String(item.name || '').toLowerCase().includes(query) ||
+            String(item.purpose || '').toLowerCase().includes(query) ||
+            loc.includes(query) ||
+            locCompact.includes(query) ||
+            String(item.unit || '').toLowerCase().includes(query)
+        );
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="bg-surface border border-border rounded-2xl p-8 text-center">
+                <span class="material-symbols-outlined text-3xl text-text-muted mb-1">search_off</span>
+                <p class="text-sm font-bold text-text-muted">조건에 맞는 자재가 없습니다.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = filtered.map(item => {
+        const low = isLowStock(item);
+        const qtyCls = Number(item.qty) === 0 ? 'text-red-600 dark:text-red-400' : (low ? 'text-amber-600 dark:text-amber-400' : 'text-text-main');
+        return `
+            <div class="bg-surface border border-border hover:border-primary rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 cursor-pointer transition-all" onclick="jumpToItemLocation('${escHtml(item.rack)}', ${Number(item.floor)})">
+                <div class="min-w-0 flex-1">
+                    <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                        <span class="px-2 py-0.5 rounded-md bg-primary text-white text-[10px] font-black">${escHtml(item.rack)}-${Number(item.floor)}</span>
+                        ${low ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">재고부족</span>' : ''}
+                        ${renderPlannedDateBadge(item.plannedOutDate)}
+                    </div>
+                    <div class="text-sm font-black text-text-main truncate">${escHtml(item.name)}</div>
+                    ${item.purpose ? `<div class="text-xs font-semibold text-text-muted truncate mt-0.5">${escHtml(item.purpose)}</div>` : ''}
+                </div>
+                <div class="flex items-center gap-2 flex-shrink-0">
+                    <div class="text-right">
+                        <div class="text-lg font-black qty-num ${qtyCls}">${Number(item.qty)}</div>
+                        <div class="text-[10px] font-extrabold text-text-muted">${escHtml(item.unit)}</div>
+                    </div>
+                    <span class="material-symbols-outlined text-text-muted text-[20px]">chevron_right</span>
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+function setOverviewFilter(filter) {
+    whState.overviewFilter = filter;
+    document.querySelectorAll('[data-ov-filter]').forEach(btn => {
+        const active = btn.getAttribute('data-ov-filter') === filter;
+        btn.className = active
+            ? 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-white'
+            : 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted';
+    });
+    renderOverviewView();
+}
+
+function setOverviewDisplayMode(mode) {
+    whState.overviewDisplayMode = mode === 'table' ? 'table' : 'map';
+    const mapBtn = document.getElementById('ov-mode-map');
+    const tblBtn = document.getElementById('ov-mode-table');
+    if (mapBtn && tblBtn) {
+        if (whState.overviewDisplayMode === 'map') {
+            mapBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-primary/10 text-primary border border-primary/20';
+            tblBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-background text-text-muted border border-border';
+        } else {
+            mapBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-background text-text-muted border border-border';
+            tblBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-extrabold bg-primary/10 text-primary border border-primary/20';
+        }
+    }
+    renderOverviewView();
+}
+
+function renderOverviewView() {
+    const kpiBox = document.getElementById('overview-kpis');
+    const container = document.getElementById('overview-map-container');
+    if (!kpiBox || !container) return;
+
+    const totalKinds = whState.items.length;
+    const totalQty = whState.items.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
+    const lowCount = whState.items.filter(isLowStock).length;
+    const soonCount = whState.items.filter(it => {
+        const d = getDaysUntil(it.plannedOutDate);
+        return d !== null && d <= 3;
+    }).length;
+
+    kpiBox.innerHTML = `
+        <div class="dash-kpi">
+            <div class="text-[11px] font-bold text-text-muted">총 관리 품목</div>
+            <div class="text-2xl font-black qty-num mt-0.5">${totalKinds}<span class="text-xs font-bold text-text-muted ml-1">종</span></div>
+        </div>
+        <div class="dash-kpi">
+            <div class="text-[11px] font-bold text-text-muted">창고 총 수량</div>
+            <div class="text-2xl font-black qty-num mt-0.5">${totalQty}<span class="text-xs font-bold text-text-muted ml-1">단위</span></div>
+        </div>
+        <div class="dash-kpi cursor-pointer hover:border-amber-500" onclick="setOverviewFilter('low')">
+            <div class="text-[11px] font-bold text-text-muted">안전재고 부족</div>
+            <div class="text-2xl font-black qty-num mt-0.5 ${lowCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600'}">${lowCount}<span class="text-xs font-bold text-text-muted ml-1">종</span></div>
+        </div>
+        <div class="dash-kpi cursor-pointer hover:border-primary" onclick="setOverviewFilter('planned')">
+            <div class="text-[11px] font-bold text-text-muted">출고 임박 (D-3)</div>
+            <div class="text-2xl font-black qty-num mt-0.5 ${soonCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-text-main'}">${soonCount}<span class="text-xs font-bold text-text-muted ml-1">종</span></div>
+        </div>
+    `;
+
+    const filteredItems = whState.items.filter(it => {
+        if (whState.overviewFilter === 'low') return isLowStock(it);
+        if (whState.overviewFilter === 'planned') return Boolean(normalizeDateStr(it.plannedOutDate));
+        return true;
+    });
+
+    if (whState.overviewDisplayMode === 'table') {
+        const rowsHtml = filteredItems.map(it => {
+            const low = isLowStock(it);
+            return `
+                <tr class="border-b border-border hover:bg-background/60">
+                    <td class="px-3 py-2.5 font-black text-primary whitespace-nowrap">${escHtml(it.rack)}-${Number(it.floor)}</td>
+                    <td class="px-3 py-2.5 font-bold text-text-main">${escHtml(it.name)}</td>
+                    <td class="px-3 py-2.5 text-text-muted hidden md:table-cell">${escHtml(it.purpose || '')}</td>
+                    <td class="px-3 py-2.5 whitespace-nowrap">${renderPlannedDateBadge(it.plannedOutDate) || '<span class="text-text-muted">-</span>'}</td>
+                    <td class="px-3 py-2.5 text-right font-black qty-num ${low ? 'text-red-600 dark:text-red-400' : ''}">${Number(it.qty)}</td>
+                    <td class="px-3 py-2.5 text-xs font-bold text-text-muted">${escHtml(it.unit)}</td>
+                    <td class="px-3 py-2.5 text-right">
+                        <button type="button" onclick="openEditItemModal('${escHtml(it.itemId)}')" class="px-2 py-1 rounded-lg bg-background border border-border text-[11px] font-bold hover:border-primary">관리</button>
+                    </td>
+                </tr>
+            `;
+        }).join('');
+
+        container.innerHTML = `
+            <div class="bg-surface border border-border rounded-2xl overflow-x-auto shadow-sm">
+                <table class="w-full text-xs text-left">
+                    <thead class="bg-background border-b border-border text-[11px] font-extrabold text-text-muted">
+                        <tr>
+                            <th class="px-3 py-2.5">위치</th>
+                            <th class="px-3 py-2.5">품목명</th>
+                            <th class="px-3 py-2.5 hidden md:table-cell">용도</th>
+                            <th class="px-3 py-2.5">출고예정일</th>
+                            <th class="px-3 py-2.5 text-right">수량</th>
+                            <th class="px-3 py-2.5">단위</th>
+                            <th class="px-3 py-2.5 text-right">관리</th>
+                        </tr>
+                    </thead>
+                    <tbody>${rowsHtml || '<tr><td colspan="7" class="p-6 text-center text-text-muted font-bold">표시할 품목이 없습니다.</td></tr>'}</tbody>
+                </table>
+            </div>
+        `;
+        return;
+    }
+
+    // 6랙 × 3단 전체 맵 모드
+    const floors = getOrderedFloors();
+    const gridHtml = RACKS.map(rack => {
+        const rackItems = filteredItems.filter(it => it.rack === rack);
+        const shelvesHtml = floors.map(floor => {
+            const floorItems = rackItems.filter(it => Number(it.floor) === floor);
+            const listHtml = floorItems.length > 0
+                ? floorItems.map(it => {
+                    const low = isLowStock(it);
+                    return `<div class="flex items-center justify-between gap-2 text-[11px] py-1 border-b border-border/60 last:border-b-0">
+                        <span class="truncate font-semibold ${low ? 'text-red-600 dark:text-red-400 font-bold' : 'text-text-main'}">${escHtml(it.name)}</span>
+                        <span class="flex-shrink-0 font-black qty-num ${low ? 'text-red-600 dark:text-red-400' : 'text-text-muted'}">${Number(it.qty)}${escHtml(it.unit)}</span>
+                    </div>`;
+                }).join('')
+                : `<div class="text-[10.5px] text-text-muted py-1">해당 항목 없음</div>`;
+
+            return `
+                <div onclick="jumpToItemLocation('${rack}', ${floor})" class="p-2.5 rounded-xl bg-background border border-border hover:border-primary cursor-pointer transition-colors">
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-black text-primary">${rack}-${floor}</span>
+                        <span class="text-[10px] font-bold text-text-muted">${floorItems.length}종</span>
+                    </div>
+                    ${listHtml}
+                </div>
+            `;
+        }).join('');
+
+        return `
+            <div class="bg-surface border border-border rounded-2xl p-3 shadow-sm space-y-2">
+                <div class="flex items-center justify-between cursor-pointer" onclick="selectRack('${rack}'); switchView('rack');">
+                    <span class="text-sm font-black text-text-main flex items-center gap-1.5">
+                        <span class="w-6 h-6 rounded-lg bg-primary text-white text-xs font-black inline-flex items-center justify-center">${rack}</span>
+                        <span>RACK ${rack}</span>
+                    </span>
+                    <span class="text-[11px] font-bold text-text-muted">${rackItems.length}종</span>
+                </div>
+                <div class="space-y-1.5">${shelvesHtml}</div>
+            </div>
+        `;
+    }).join('');
+
+    container.innerHTML = `<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">${gridHtml}</div>`;
+}
+
+function setHistoryFilter(filter) {
+    whState.historyFilter = filter;
+    document.querySelectorAll('[data-hist-filter]').forEach(btn => {
+        const active = btn.getAttribute('data-hist-filter') === filter;
+        btn.className = active
+            ? 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-white'
+            : 'px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted';
+    });
+    renderHistoryView();
+}
+
+function getLogTypeMeta(type) {
+    switch (type) {
+        case 'OUT': return { label: '출고', cls: 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30' };
+        case 'IN': return { label: '입고', cls: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30' };
+        case 'MOVE': return { label: '이동', cls: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30' };
+        case 'ADJUST': return { label: '실사', cls: 'bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-500/30' };
+        case 'CREATE': return { label: '신규', cls: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30' };
+        case 'UPDATE': return { label: '수정', cls: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30' };
+        case 'DELETE': return { label: '삭제', cls: 'bg-red-500/10 text-red-600 border-red-500/20' };
+        case 'IMPORT': return { label: '이관', cls: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30' };
+        default: return { label: type || '기타', cls: 'bg-background text-text-muted border-border' };
+    }
+}
+
+function renderHistoryView() {
+    const container = document.getElementById('history-list-container');
+    if (!container) return;
+
+    const undoneTargetIds = new Set(
+        whState.logs
+            .filter(l => String(l.txId || '').startsWith('UNDO_'))
+            .map(l => String(l.txId).slice(5))
+    );
+
+    const filtered = whState.logs.filter(log => {
+        if (whState.historyFilter === 'ALL') return true;
+        if (whState.historyFilter === 'MANAGE') {
+            return ['CREATE', 'UPDATE', 'DELETE', 'IMPORT'].includes(log.type);
+        }
+        return log.type === whState.historyFilter;
+    });
+
+    if (filtered.length === 0) {
+        container.innerHTML = `
+            <div class="bg-surface border border-border rounded-2xl p-8 text-center">
+                <span class="material-symbols-outlined text-3xl text-text-muted mb-1">history</span>
+                <p class="text-sm font-bold text-text-muted">표시할 입출고 이력이 없습니다.</p>
+            </div>
+        `;
+        return;
+    }
+
+    container.innerHTML = filtered.map(log => {
+        const meta = getLogTypeMeta(log.type);
+        const deltaNum = Number(log.delta) || 0;
+        const deltaStr = deltaNum > 0 ? `+${deltaNum}` : `${deltaNum}`;
+        const isUndoable = ['OUT', 'IN', 'ADJUST'].includes(log.type)
+            && !String(log.txId || '').startsWith('UNDO_')
+            && !undoneTargetIds.has(log.txId);
+        const locLabel = log.rack === 'ALL' ? '전체' : `${log.rack}-${log.floor}`;
+
+        return `
+            <div class="bg-surface border border-border rounded-2xl p-3.5 shadow-sm flex items-start justify-between gap-3">
+                <div class="min-w-0 flex-1 space-y-1">
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        <span class="px-2 py-0.5 rounded-md border text-[10px] font-black ${meta.cls}">${meta.label}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-background border border-border text-[10px] font-black text-text-muted">${escHtml(locLabel)}</span>
+                        <span class="text-[11px] font-bold text-text-muted">${escHtml(log.timestamp)}</span>
+                    </div>
+                    <div class="text-sm font-black text-text-main break-words">${escHtml(log.itemName)}</div>
+                    <div class="text-xs font-semibold text-text-muted flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span>작업자: <strong class="text-text-main">${escHtml(log.worker || '미지정')}</strong></span>
+                        ${log.reason ? `<span>· 사유: ${escHtml(log.reason)}</span>` : ''}
+                    </div>
+                </div>
+                <div class="text-right flex-shrink-0 space-y-1.5">
+                    <div>
+                        <div class="text-sm font-black qty-num ${deltaNum < 0 ? 'text-primary' : (deltaNum > 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-text-muted')}">${deltaStr} ${escHtml(log.unit || '')}</div>
+                        <div class="text-[10.5px] font-bold text-text-muted qty-num">${Number(log.qtyBefore)} → ${Number(log.qtyAfter)}</div>
+                    </div>
+                    ${isUndoable ? `<button type="button" onclick="undoSingleTx('${escHtml(log.txId)}')" class="px-2.5 py-1 rounded-lg bg-background border border-border hover:border-primary text-[10.5px] font-extrabold text-text-main">되돌리기</button>` : ''}
+                </div>
+            </div>
+        `;
+    }).join('');
+}
+
+async function undoSingleTx(txId) {
+    if (!window.confirm('이 거래를 되돌려 재고를 원복할까요?')) return;
+    try {
+        await submitUndoTransaction(txId, whState.currentWorker || '취소');
+        renderHistoryView();
+        showToast('거래가 취소되어 재고가 원복되었습니다.', 'success');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+// [Module: import_export.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 엑셀 가져오기/내보내기 & NFC 도우미 (import_export.js)
+// ============================================================================
+
+let parsedImportRows = [];
+
+function splitDelimitedLine(line, delimiter) {
+    const out = [];
+    let cur = '';
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+            if (inQuotes && line[i + 1] === '"') {
+                cur += '"';
+                i++;
+            } else {
+                inQuotes = !inQuotes;
+            }
+        } else if (ch === delimiter && !inQuotes) {
+            out.push(cur.trim());
+            cur = '';
+        } else {
+            cur += ch;
+        }
+    }
+    out.push(cur.trim());
+    return out;
+}
+
+function parseLocationParts(rawRack, rawFloor, rawLoc) {
+    let rack = String(rawRack || '').trim().toUpperCase().replace(/[^A-Z]/g, '');
+    let floorNum = parseInt(String(rawFloor || '').replace(/[^\d]/g, ''), 10);
+
+    if ((!rack || isNaN(floorNum)) && rawLoc) {
+        const m = String(rawLoc).trim().toUpperCase().match(/([A-F])\s*[-_]?\s*([1-3])/);
+        if (m) {
+            rack = m[1];
+            floorNum = parseInt(m[2], 10);
+        }
+    }
+
+    if (!RACKS.includes(rack)) rack = 'A';
+    if (isNaN(floorNum) || floorNum < 1 || floorNum > 3) floorNum = 1;
+    return { rack, floor: floorNum };
+}
+
+function parseImportText(rawText) {
+    const cleaned = String(rawText || '').replace(/^\uFEFF/, '').trim();
+    if (!cleaned) return [];
+
+    const lines = cleaned.split(/\r?\n/).filter(l => l.trim().length > 0);
+    if (lines.length === 0) return [];
+
+    const delimiter = lines[0].includes('\t') ? '\t' : ',';
+    const firstCols = splitDelimitedLine(lines[0], delimiter);
+
+    const colIdx = {
+        rack: -1, floor: -1, loc: -1, name: -1,
+        purpose: -1, plannedOutDate: -1, qty: -1, unit: -1, minStock: -1
+    };
+
+    firstCols.forEach((h, idx) => {
+        const norm = h.replace(/\s+/g, '').toLowerCase();
+        if (norm === '선반' || norm === 'rack' || norm === '랙') colIdx.rack = idx;
+        else if (norm === '층' || norm === 'floor' || norm === '단') colIdx.floor = idx;
+        else if (norm === '위치' || norm === 'location' || norm === 'loc') colIdx.loc = idx;
+        else if (norm.includes('품목') || norm.includes('품명') || norm.includes('자재명') || norm === 'name' || norm === 'item') colIdx.name = idx;
+        else if (norm === '용도' || norm === '비고' || norm === 'purpose' || norm === 'note') colIdx.purpose = idx;
+        else if (norm.includes('출고예정') || norm.includes('예정일') || norm === 'plannedoutdate') colIdx.plannedOutDate = idx;
+        else if (norm === '수량' || norm === 'qty' || norm === '재고') colIdx.qty = idx;
+        else if (norm === '단위' || norm === 'unit') colIdx.unit = idx;
+        else if (norm.includes('안전재고') || norm === 'minstock') colIdx.minStock = idx;
+    });
+
+    const hasHeader = colIdx.name !== -1 || colIdx.rack !== -1 || colIdx.qty !== -1;
+    const startRow = hasHeader ? 1 : 0;
+
+    // 헤더 없이 8열(No, 선반, 층, 품목명, 용도, 출고 예정일, 수량, 단위)이 들어온 경우 기본 매핑
+    if (!hasHeader && firstCols.length >= 7) {
+        colIdx.rack = 1;
+        colIdx.floor = 2;
+        colIdx.name = 3;
+        colIdx.purpose = 4;
+        colIdx.plannedOutDate = 5;
+        colIdx.qty = 6;
+        colIdx.unit = 7;
+    }
+
+    const rows = [];
+    for (let i = startRow; i < lines.length; i++) {
+        const cols = splitDelimitedLine(lines[i], delimiter);
+        const name = colIdx.name >= 0 ? (cols[colIdx.name] || '').trim() : '';
+        if (!name) continue;
+
+        const rawRack = colIdx.rack >= 0 ? cols[colIdx.rack] : '';
+        const rawFloor = colIdx.floor >= 0 ? cols[colIdx.floor] : '';
+        const rawLoc = colIdx.loc >= 0 ? cols[colIdx.loc] : '';
+        const { rack, floor } = parseLocationParts(rawRack, rawFloor, rawLoc);
+
+        const purpose = colIdx.purpose >= 0 ? (cols[colIdx.purpose] || '').trim() : '';
+        const plannedOutDate = colIdx.plannedOutDate >= 0 ? normalizeDateStr(cols[colIdx.plannedOutDate]) : '';
+        const rawQty = colIdx.qty >= 0 ? String(cols[colIdx.qty] || '0').replace(/[^\d.-]/g, '') : '0';
+        const qty = Math.max(0, Number(rawQty) || 0);
+        const unit = (colIdx.unit >= 0 ? (cols[colIdx.unit] || '').trim() : '') || 'EA';
+        const rawMin = colIdx.minStock >= 0 ? String(cols[colIdx.minStock] || '0').replace(/[^\d]/g, '') : '';
+        const minStock = rawMin !== '' ? Math.max(0, Number(rawMin) || 0) : 1;
+
+        rows.push({
+            rack, floor, name, purpose, plannedOutDate, qty, unit, minStock
+        });
+    }
+    return rows;
+}
+
+function openImportModal() {
+    parsedImportRows = [];
+    const ta = document.getElementById('import-raw-text');
+    const previewBox = document.getElementById('import-preview-box');
+    if (ta) ta.value = '';
+    if (previewBox) previewBox.classList.add('hidden');
+    document.getElementById('import-modal').classList.remove('hidden');
+}
+
+function closeImportModal() {
+    document.getElementById('import-modal').classList.add('hidden');
+}
+
+function handleCsvFileUpload(input) {
+    const file = input && input.files && input.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+        const ta = document.getElementById('import-raw-text');
+        if (ta) {
+            ta.value = String(ev.target.result || '');
+            previewImportText();
+        }
+    };
+    reader.readAsText(file, 'utf-8');
+    input.value = '';
+}
+
+function previewImportText() {
+    const raw = document.getElementById('import-raw-text')?.value || '';
+    parsedImportRows = parseImportText(raw);
+    const previewBox = document.getElementById('import-preview-box');
+    const countEl = document.getElementById('import-preview-count');
+    const tableEl = document.getElementById('import-preview-table');
+
+    if (!previewBox || !countEl || !tableEl) return;
+    if (parsedImportRows.length === 0) {
+        previewBox.classList.add('hidden');
+        return;
+    }
+
+    previewBox.classList.remove('hidden');
+    countEl.textContent = `인식된 품목: 총 ${parsedImportRows.length}건`;
+    const bodyHtml = parsedImportRows.slice(0, 50).map((r, i) => `
+        <tr class="border-b border-border">
+            <td class="px-2 py-1.5 font-bold text-text-muted">${i + 1}</td>
+            <td class="px-2 py-1.5 font-black text-primary">${escHtml(r.rack)}-${r.floor}</td>
+            <td class="px-2 py-1.5 font-bold">${escHtml(r.name)}</td>
+            <td class="px-2 py-1.5 text-text-muted">${escHtml(r.purpose)}</td>
+            <td class="px-2 py-1.5">${escHtml(r.plannedOutDate)}</td>
+            <td class="px-2 py-1.5 text-right font-black qty-num">${r.qty}</td>
+            <td class="px-2 py-1.5">${escHtml(r.unit)}</td>
+        </tr>
+    `).join('');
+
+    tableEl.innerHTML = `
+        <table class="w-full text-left">
+            <thead class="bg-background border-b border-border font-extrabold text-text-muted">
+                <tr>
+                    <th class="px-2 py-1.5">No</th>
+                    <th class="px-2 py-1.5">위치</th>
+                    <th class="px-2 py-1.5">품목명</th>
+                    <th class="px-2 py-1.5">용도</th>
+                    <th class="px-2 py-1.5">출고예정일</th>
+                    <th class="px-2 py-1.5 text-right">수량</th>
+                    <th class="px-2 py-1.5">단위</th>
+                </tr>
+            </thead>
+            <tbody>${bodyHtml}</tbody>
+        </table>
+    `;
+}
+
+async function executeBulkImport() {
+    if (parsedImportRows.length === 0) {
+        previewImportText();
+    }
+    if (parsedImportRows.length === 0) {
+        showToast('가져올 품목 데이터를 먼저 입력하거나 붙여넣으세요.', 'warning');
+        return;
+    }
+    const modeEl = document.querySelector('input[name="import-mode"]:checked');
+    const mode = modeEl ? modeEl.value : 'replace';
+    if (mode === 'replace' && !window.confirm(`기존 재고를 모두 비우고 ${parsedImportRows.length}개 품목으로 교체할까요?`)) {
+        return;
+    }
+
+    try {
+        await submitBulkImport(parsedImportRows, mode, whState.currentWorker || '일괄이관');
+        whState.tray = {};
+        closeImportModal();
+        if (typeof renderFloatingTrayBar === 'function') renderFloatingTrayBar();
+        if (typeof renderActiveView === 'function') renderActiveView();
+        showToast(`${parsedImportRows.length}개 품목이 반영되었습니다.`, 'success');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+function csvEscapeCell(val) {
+    const s = String(val === null || val === undefined ? '' : val);
+    if (/[",\r\n]/.test(s)) {
+        return `"${s.replace(/"/g, '""')}"`;
+    }
+    return s;
+}
+
+function triggerCsvDownload(filename, headers, rows) {
+    const lines = [
+        headers.map(csvEscapeCell).join(','),
+        ...rows.map(r => r.map(csvEscapeCell).join(','))
+    ];
+    const bom = '\uFEFF';
+    const blob = new Blob([bom + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function exportInventoryCsv() {
+    const today = new Date().toISOString().slice(0, 10);
+    const headers = ['No', '선반', '층', '품목명', '용도', '출고 예정일', '수량', '단위', '안전재고', '최근수정일', '수정자'];
+    const rows = whState.items.map((it, idx) => [
+        idx + 1,
+        it.rack,
+        `${it.floor}층`,
+        it.name,
+        it.purpose || '',
+        it.plannedOutDate || '',
+        Number(it.qty) || 0,
+        it.unit || 'EA',
+        Number(it.minStock) || 0,
+        it.updatedAt || '',
+        it.updatedBy || ''
+    ]);
+    triggerCsvDownload(`창고재고현황_${today}.csv`, headers, rows);
+    showToast('창고 재고 CSV 파일을 다운로드했습니다.', 'success');
+}
+
+function exportHistoryCsv() {
+    const today = new Date().toISOString().slice(0, 10);
+    const headers = ['거래ID', '일시', '유형', '선반', '층', '품목명', '변화량', '이전수량', '이후수량', '단위', '작업자', '사유'];
+    const rows = whState.logs.map(l => [
+        l.txId,
+        l.timestamp,
+        l.type,
+        l.rack,
+        l.floor,
+        l.itemName,
+        Number(l.delta) || 0,
+        Number(l.qtyBefore) || 0,
+        Number(l.qtyAfter) || 0,
+        l.unit || '',
+        l.worker || '',
+        l.reason || ''
+    ]);
+    triggerCsvDownload(`창고입출고이력_${today}.csv`, headers, rows);
+    showToast('입출고 이력 CSV 파일을 다운로드했습니다.', 'success');
+}
+
+function openNfcHelperModal() {
+    const baseInput = document.getElementById('nfc-base-url');
+    if (baseInput) {
+        const isWeb = window.location.protocol.startsWith('http');
+        const cleanUrl = isWeb ? window.location.href.split('?')[0].split('#')[0] : DEFAULT_DEPLOY_URL;
+        baseInput.value = cleanUrl;
+    }
+    renderNfcLinks();
+    document.getElementById('nfc-helper-modal').classList.remove('hidden');
+}
+
+function closeNfcHelperModal() {
+    document.getElementById('nfc-helper-modal').classList.add('hidden');
+}
+
+function renderNfcLinks() {
+    const list = document.getElementById('nfc-links-list');
+    const baseInput = document.getElementById('nfc-base-url');
+    if (!list || !baseInput) return;
+
+    const base = (baseInput.value || '').trim().split('?')[0];
+    list.innerHTML = RACKS.map(r => {
+        const url = `${base}?rack=${r}`;
+        return `
+            <div class="p-2.5 rounded-xl bg-background border border-border flex items-center justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                    <div class="text-xs font-black text-primary">RACK ${r} 스티커용 URL</div>
+                    <div class="text-[11px] font-mono text-text-muted truncate">${escHtml(url)}</div>
+                </div>
+                <button type="button" onclick="copyNfcUrl('${escHtml(url)}')" class="px-3 py-1.5 rounded-lg bg-surface border border-border hover:border-primary text-xs font-extrabold flex items-center gap-1 flex-shrink-0">
+                    <span class="material-symbols-outlined text-[15px]">content_copy</span>복사
+                </button>
+            </div>
+        `;
+    }).join('');
+}
+
+async function copyNfcUrl(url) {
+    try {
+        await navigator.clipboard.writeText(url);
+        showToast('URL이 클립보드에 복사되었습니다.', 'success');
+    } catch (e) {
+        showToast('복사 권한이 없습니다. 주소를 직접 선택해 복사하세요.', 'warning');
+    }
+}
+
+// [Module: app.js]
+// ============================================================================
+// HITACHI Warehouse Manager - 앱 초기화, 라우팅 및 설정 컨트롤러 (app.js)
+// ============================================================================
+
+function updateDemoModeBanner() {
+    const banner = document.getElementById('demo-mode-banner');
+    const resetCard = document.getElementById('settings-demo-reset-card');
+    const connBadge = document.getElementById('settings-conn-badge');
+
+    const demo = isDemoMode();
+    if (banner) banner.classList.toggle('hidden', !demo);
+    if (resetCard) resetCard.classList.toggle('hidden', !demo);
+    if (connBadge) {
+        if (demo) {
+            connBadge.textContent = '로컬 데모 모드';
+            connBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300';
+        } else {
+            connBadge.textContent = '실시간 서버 연결';
+            connBadge.className = 'text-[11px] font-extrabold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300';
+        }
+    }
+}
+
+function updateWorkerDisplay() {
+    const name = whState.currentWorker || '작업자 선택';
+    const sideEl = document.getElementById('sidebar-worker-name');
+    const mobEl = document.getElementById('mobile-worker-chip');
+    if (sideEl) sideEl.textContent = name;
+    if (mobEl) mobEl.textContent = whState.currentWorker || '작업자';
+}
+
+function toggleSidebar(open) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebar-backdrop');
+    if (!sb || !bd) return;
+    if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+    } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+    }
+}
+
+function toggleDarkMode() {
+    const isDark = document.documentElement.classList.toggle('dark');
+    localStorage.setItem(WH_STORAGE_KEYS.DARK, isDark ? '1' : '0');
+}
+
+function switchView(viewName) {
+    const validViews = ['rack', 'search', 'overview', 'history', 'settings'];
+    if (!validViews.includes(viewName)) return;
+
+    whState.activeView = viewName;
+    validViews.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== viewName);
+    });
+
+    document.querySelectorAll('[data-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-nav') === viewName);
+    });
+    document.querySelectorAll('[data-mnav]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-mnav') === viewName);
+    });
+
+    renderActiveView();
+    if (viewName === 'search') {
+        const inp = document.getElementById('search-input');
+        if (inp) setTimeout(() => inp.focus(), 80);
+    }
+}
+
+function renderActiveView() {
+    updateDemoModeBanner();
+    updateWorkerDisplay();
+    updateMobileHeaderLocation();
+    renderFloatingTrayBar();
+
+    switch (whState.activeView) {
+        case 'rack':
+            renderRackView();
+            break;
+        case 'search':
+            renderSearchView();
+            break;
+        case 'overview':
+            renderOverviewView();
+            break;
+        case 'history':
+            renderHistoryView();
+            break;
+        case 'settings':
+            renderSettingsView();
+            break;
+    }
+}
+
+async function manualSyncAll() {
+    try {
+        await loadAllData();
+        showToast('최신 재고 상태를 동기화했습니다.', 'success');
+    } catch (e) {}
+}
+
+function openWorkerQuickModal() {
+    const chipsBox = document.getElementById('worker-modal-chips');
+    const customInput = document.getElementById('worker-modal-custom');
+    const members = whState.config.teamMembers || DEFAULT_TEAM_MEMBERS;
+
+    if (chipsBox) {
+        chipsBox.innerHTML = members.map(m => {
+            const on = whState.currentWorker === m;
+            return `<button type="button" onclick="pickWorkerFromModal('${escHtml(m)}')" class="px-3.5 py-2 rounded-full text-xs font-extrabold border transition-all ${on ? 'bg-primary border-primary text-white' : 'bg-background border-border text-text-main hover:border-primary'}">${escHtml(m)}</button>`;
+        }).join('');
+    }
+    if (customInput) {
+        customInput.value = whState.currentWorker && !members.includes(whState.currentWorker) ? whState.currentWorker : '';
+    }
+    document.getElementById('worker-modal').classList.remove('hidden');
+}
+
+function closeWorkerQuickModal() {
+    document.getElementById('worker-modal').classList.add('hidden');
+}
+
+function pickWorkerFromModal(name) {
+    whState.currentWorker = name;
+    localStorage.setItem(WH_STORAGE_KEYS.WORKER, name);
+    updateWorkerDisplay();
+    closeWorkerQuickModal();
+    showToast(`작업자가 '${name}'(으)로 설정되었습니다.`, 'success');
+}
+
+function saveWorkerFromModal() {
+    const custom = (document.getElementById('worker-modal-custom')?.value || '').trim();
+    if (!custom) {
+        closeWorkerQuickModal();
+        return;
+    }
+    pickWorkerFromModal(custom);
+}
+
+let pendingFloorOrderPref = null;
+
+function renderSettingsView() {
+    updateDemoModeBanner();
+    const urlInput = document.getElementById('settings-script-url');
+    const membersInput = document.getElementById('settings-team-members');
+    const reasonsInput = document.getElementById('settings-reason-presets');
+
+    if (urlInput) urlInput.value = getScriptUrl();
+    if (membersInput) membersInput.value = (whState.config.teamMembers || []).join(', ');
+    if (reasonsInput) reasonsInput.value = (whState.config.reasonPresets || []).join(', ');
+
+    pendingFloorOrderPref = whState.config.floorOrder || 'desc';
+    updateFloorOrderButtons();
+}
+
+function updateFloorOrderButtons() {
+    const descBtn = document.getElementById('floor-order-desc');
+    const ascBtn = document.getElementById('floor-order-asc');
+    if (!descBtn || !ascBtn) return;
+
+    const isDesc = (pendingFloorOrderPref || whState.config.floorOrder) !== 'asc';
+    descBtn.className = isDesc
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-primary text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-text-muted';
+    ascBtn.className = !isDesc
+        ? 'px-3 py-1.5 rounded-lg text-xs font-extrabold bg-primary text-white'
+        : 'px-3 py-1.5 rounded-lg text-xs font-extrabold text-text-muted';
+}
+
+function setFloorOrderPreference(order) {
+    pendingFloorOrderPref = order === 'asc' ? 'asc' : 'desc';
+    updateFloorOrderButtons();
+}
+
+async function saveSettingsScriptUrl() {
+    const val = (document.getElementById('settings-script-url')?.value || '').trim();
+    if (!val.startsWith('https://script.google.com/')) {
+        showToast('올바른 Google Apps Script 웹 앱 URL을 입력하세요.', 'error');
+        return;
+    }
+
+    localStorage.setItem(WH_STORAGE_KEYS.SCRIPT_URL, val);
+    localStorage.removeItem(WH_STORAGE_KEYS.FORCE_DEMO);
+    clearStoredPin();
+    updateDemoModeBanner();
+    showToast('서버 URL이 저장되었습니다. 서버 PIN을 확인해 주세요.', 'info');
+    showPinLockScreen('새 서버의 팀 공용 PIN을 입력하세요.');
+}
+
+async function clearSettingsScriptUrl() {
+    localStorage.removeItem(WH_STORAGE_KEYS.SCRIPT_URL);
+    localStorage.setItem(WH_STORAGE_KEYS.FORCE_DEMO, '1');
+    clearStoredPin();
+    updateDemoModeBanner();
+    showToast('서버 연결이 해제되어 로컬 데모 모드로 전환됩니다.', 'info');
+    showPinLockScreen('데모 모드 PIN(기본 1234)을 입력하세요.');
+}
+
+async function saveSettingsConfig() {
+    const membersRaw = document.getElementById('settings-team-members')?.value || '';
+    const reasonsRaw = document.getElementById('settings-reason-presets')?.value || '';
+    const teamMembers = membersRaw.split(',').map(s => s.trim()).filter(Boolean);
+    const reasonPresets = reasonsRaw.split(',').map(s => s.trim()).filter(Boolean);
+    const floorOrder = pendingFloorOrderPref === 'asc' ? 'asc' : 'desc';
+
+    if (teamMembers.length === 0) {
+        showToast('작업자를 최소 1명 이상 입력하세요.', 'warning');
+        return;
+    }
+
+    try {
+        await submitSaveConfig({ teamMembers, reasonPresets, floorOrder });
+        renderSettingsView();
+        showToast('창고 운영 설정이 저장되었습니다.', 'success');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+async function saveSettingsPin() {
+    const curPin = (document.getElementById('settings-cur-pin')?.value || '').trim();
+    const newPin = (document.getElementById('settings-new-pin')?.value || '').trim();
+
+    if (!curPin || !/^\d{4,8}$/.test(newPin)) {
+        showToast('현재 PIN과 숫자 4~8자리의 새 PIN을 입력하세요.', 'warning');
+        return;
+    }
+
+    try {
+        await submitChangePin(curPin, newPin);
+        setStoredPin(newPin);
+        expectedPinLength = newPin.length;
+        localStorage.setItem('wh_expected_pin_len', String(expectedPinLength));
+        document.getElementById('settings-cur-pin').value = '';
+        document.getElementById('settings-new-pin').value = '';
+        showToast('팀 공용 PIN이 변경되었습니다.', 'success');
+    } catch (err) {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    }
+}
+
+async function resetDemoDatabase() {
+    if (!isDemoMode()) return;
+    if (!window.confirm('로컬 데모 재고와 이력을 초기 샘플 33개 상태로 되돌릴까요?')) return;
+
+    const fresh = createDefaultDemoData();
+    fresh.pin = getStoredPin() || '1234';
+    saveDemoDb(fresh);
+    whState.tray = {};
+    await loadAllData();
+    renderActiveView();
+    showToast('데모 재고 33개 품목이 초기화되었습니다.', 'success');
+}
+
+function initWarehouseApp() {
+    if (localStorage.getItem(WH_STORAGE_KEYS.DARK) === '1') {
+        document.documentElement.classList.add('dark');
+    }
+    parseUrlRoute();
+    updateDemoModeBanner();
+    updateWorkerDisplay();
+    updateMobileHeaderLocation();
+
+    window.addEventListener('online', () => {
+        if (whState.isUnlocked) {
+            flushPendingQueue();
+        }
+    });
+
+    document.addEventListener('keydown', ev => {
+        if ((ev.ctrlKey || ev.metaKey) && ev.key.toLowerCase() === 'k') {
+            if (!whState.isUnlocked) return;
+            ev.preventDefault();
+            switchView('search');
+        } else if (ev.key === 'Escape') {
+            closeTrayConfirmModal();
+            closeItemCrudModal();
+            closeImportModal();
+            closeNfcHelperModal();
+            closeWorkerQuickModal();
+            closeQuickScriptUrlModal();
+        }
+    });
+
+    initPinLock();
+}
+
+document.addEventListener('DOMContentLoaded', initWarehouseApp);
+</script>
+</body>
+</html>
