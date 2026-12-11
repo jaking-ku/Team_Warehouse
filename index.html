@@ -532,7 +532,7 @@ html.dark .mobile-tab-btn.active {
     </div>
 
     <!-- 메인 컨텐츠 영역 -->
-    <main class="flex-1 w-full max-w-5xl mx-auto p-3 md:p-6 pb-28 md:pb-24 min-w-0">
+    <main class="flex-1 w-full max-w-5xl mx-auto p-3 md:p-6 pb-40 md:pb-28 min-w-0">
 
         <!-- 1️⃣ 3단 랙 뷰 (#view-rack) -->
         <section id="view-rack" class="space-y-3.5">
@@ -545,26 +545,22 @@ html.dark .mobile-tab-btn.active {
                     </span>
                     <button type="button" onclick="openAddItemModal(whState.activeRack, whState.activeFloor || 1)" class="text-[11px] font-extrabold text-primary hover:underline flex items-center gap-0.5">
                         <span class="material-symbols-outlined text-[15px]">add_circle</span>
-                        <span>품목 등록</span>
+                        <span>새 품목 등록</span>
                     </button>
                 </div>
                 <div id="rack-switcher" class="grid grid-cols-6 gap-1.5 md:gap-2"></div>
             </div>
 
-            <!-- 출고 / 입고 모드 전환 & 랙 액션 바 -->
-            <div class="flex flex-wrap items-center justify-between gap-2 bg-surface border border-border rounded-2xl p-2.5 shadow-sm">
-                <div class="inline-flex p-1 rounded-xl bg-background border border-border">
-                    <button id="mode-btn-out" type="button" onclick="setActionMode('OUT')" class="px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 bg-primary text-white shadow-sm">
-                        <span class="material-symbols-outlined text-[16px]">output</span>
-                        <span>출고</span>
-                    </button>
-                    <button id="mode-btn-in" type="button" onclick="setActionMode('IN')" class="px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 text-text-muted">
-                        <span class="material-symbols-outlined text-[16px]">input</span>
-                        <span>입고 / 반납</span>
-                    </button>
+            <!-- 랙 통합 도구 바 (단일 -/+ 스테퍼 안내 & 전체 층 보기) -->
+            <div class="flex flex-wrap items-center justify-between gap-2 bg-surface border border-border rounded-2xl px-3 py-2 shadow-sm">
+                <div class="flex items-center gap-1.5 text-[11px] font-bold text-text-muted">
+                    <span class="px-1.5 py-0.5 rounded bg-primary/10 text-primary font-black">− 출고</span>
+                    <span>·</span>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-black">+ 입고</span>
+                    <span class="hidden sm:inline">수량을 조절해 한 번에 반영하세요</span>
                 </div>
 
-                <div class="flex items-center gap-1.5">
+                <div class="flex items-center gap-1.5 ml-auto">
                     <button id="toggle-all-floors-btn" type="button" onclick="toggleShowAllFloors()" class="px-3 py-1.5 rounded-xl border border-border bg-background hover:bg-surface text-xs font-bold text-text-main flex items-center gap-1">
                         <span class="material-symbols-outlined text-[16px]">unfold_more</span>
                         <span>전체 층 보기</span>
@@ -591,7 +587,6 @@ html.dark .mobile-tab-btn.active {
                 </div>
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                     <button type="button" data-search-filter="all" onclick="setSearchFilter('all')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-primary text-white">전체</button>
-                    <button type="button" data-search-filter="low" onclick="setSearchFilter('low')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">재고 부족</button>
                     <button type="button" data-search-filter="planned" onclick="setSearchFilter('planned')" class="px-3 py-1 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">출고 예정일 등록</button>
                 </div>
             </div>
@@ -604,7 +599,6 @@ html.dark .mobile-tab-btn.active {
             <div class="flex flex-wrap items-center justify-between gap-2 bg-surface border border-border rounded-2xl p-3 shadow-sm">
                 <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
                     <button type="button" data-ov-filter="all" onclick="setOverviewFilter('all')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-primary text-white">전체 품목</button>
-                    <button type="button" data-ov-filter="low" onclick="setOverviewFilter('low')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">부족 경고</button>
                     <button type="button" data-ov-filter="planned" onclick="setOverviewFilter('planned')" class="px-3 py-1.5 rounded-full text-xs font-extrabold bg-background border border-border text-text-muted">출고 예정</button>
                 </div>
                 <div class="flex items-center gap-1.5">
@@ -703,10 +697,10 @@ html.dark .mobile-tab-btn.active {
                     </div>
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold text-text-muted mb-1.5">3단 랙 화면 표시 순서</label>
+                    <label class="block text-xs font-extrabold text-text-muted mb-1.5">3단 랙 화면 표시 순서 <span class="text-[11px] font-semibold">(F랙은 상·하단 자동 반전)</span></label>
                     <div class="inline-flex p-1 rounded-xl bg-background border border-border">
-                        <button id="floor-order-desc" type="button" onclick="setFloorOrderPreference('desc')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-primary text-white">실제 선반 순 (위 3층 → 아래 1층)</button>
-                        <button id="floor-order-asc" type="button" onclick="setFloorOrderPreference('asc')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-text-muted">번호 순 (위 1층 → 아래 3층)</button>
+                        <button id="floor-order-desc" type="button" onclick="setFloorOrderPreference('desc')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold bg-primary text-white">실제 선반 순 (위 상단 → 아래 하단)</button>
+                        <button id="floor-order-asc" type="button" onclick="setFloorOrderPreference('asc')" class="px-3 py-1.5 rounded-lg text-xs font-extrabold text-text-muted">반전 순 (위 하단 → 아래 상단)</button>
                     </div>
                 </div>
                 <div class="pt-1">
@@ -859,7 +853,7 @@ html.dark .mobile-tab-btn.active {
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-extrabold text-text-muted mb-1">선반 (랙)</label>
-                        <select id="crud-rack" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-bold">
+                        <select id="crud-rack" onchange="syncCrudFloorOptions()" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-bold">
                             <option value="A">A 랙</option>
                             <option value="B">B 랙</option>
                             <option value="C">C 랙</option>
@@ -883,7 +877,7 @@ html.dark .mobile-tab-btn.active {
                     <input id="crud-name" type="text" placeholder="예: SUS 피팅 1/4 엘보" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-sm font-bold"/>
                 </div>
 
-                <div class="grid grid-cols-3 gap-2">
+                <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-extrabold text-text-muted mb-1">수량</label>
                         <input id="crud-qty" type="number" min="0" value="0" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-black qty-num"/>
@@ -900,10 +894,6 @@ html.dark .mobile-tab-btn.active {
                             <option value="BOTTLE"></option>
                         </datalist>
                     </div>
-                    <div>
-                        <label class="block text-[11px] font-extrabold text-text-muted mb-1">안전재고</label>
-                        <input id="crud-min-stock" type="number" min="0" value="2" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-sm font-bold qty-num"/>
-                    </div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2.5">
@@ -919,7 +909,7 @@ html.dark .mobile-tab-btn.active {
 
                 <div class="pt-2 flex items-center justify-between gap-2">
                     <button id="crud-delete-btn" type="button" onclick="confirmDeleteItem()" class="hidden px-3.5 py-2.5 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-600 dark:text-red-400 text-xs font-black">품목 삭제</button>
-                    <button type="button" onclick="saveItemFromModal()" class="ml-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black shadow-md">저장하기</button>
+                    <button id="crud-save-btn" type="button" onclick="saveItemFromModal()" class="ml-auto px-5 py-2.5 rounded-xl bg-primary hover:bg-red-700 text-white text-xs font-black shadow-md disabled:opacity-50">저장하기</button>
                 </div>
             </div>
 
@@ -932,7 +922,7 @@ html.dark .mobile-tab-btn.active {
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
                         <label class="block text-[11px] font-extrabold text-text-muted mb-1">이동할 선반</label>
-                        <select id="move-to-rack" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-sm font-bold">
+                        <select id="move-to-rack" onchange="syncMoveFloorOptions()" class="w-full px-3 py-2.5 rounded-xl bg-background border border-border text-sm font-bold">
                             <option value="A">A 랙</option>
                             <option value="B">B 랙</option>
                             <option value="C">C 랙</option>
@@ -954,7 +944,7 @@ html.dark .mobile-tab-btn.active {
                     <label class="block text-[11px] font-extrabold text-text-muted mb-1">이동 사유 (선택)</label>
                     <input id="move-reason" type="text" placeholder="예: 적재 공간 재배치" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
                 </div>
-                <button type="button" onclick="moveItemLocation()" class="w-full py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md">위치 이동 확정</button>
+                <button id="crud-move-btn" type="button" onclick="moveItemLocation()" class="w-full py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md disabled:opacity-50">위치 이동 확정</button>
             </div>
 
             <!-- 탭 3: 재고 실사 수량 직접 조정 -->
@@ -971,7 +961,7 @@ html.dark .mobile-tab-btn.active {
                     <label class="block text-[11px] font-extrabold text-text-muted mb-1">실사 조정 사유</label>
                     <input id="adjust-reason" type="text" value="정기 재고 실사" class="w-full px-3 py-2 rounded-xl bg-background border border-border text-xs font-bold"/>
                 </div>
-                <button type="button" onclick="adjustItemStock()" class="w-full py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md">실사 수량 반영</button>
+                <button id="crud-adjust-btn" type="button" onclick="adjustItemStock()" class="w-full py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md disabled:opacity-50">실사 수량 반영</button>
             </div>
         </div>
     </div>
@@ -1124,7 +1114,6 @@ const whState = {
     activeRack: 'A',
     activeFloor: null,
     showAllFloors: false,
-    actionMode: 'OUT',
     tray: {},
     activeView: 'rack',
     currentWorker: localStorage.getItem(WH_STORAGE_KEYS.WORKER) || '',
@@ -1269,8 +1258,45 @@ function generateId(prefix) {
     return `${prefix || 'ID'}_${Date.now()}_${rand}`;
 }
 
+function isReversedRack(rack) {
+    return String(rack || '').trim().toUpperCase() === 'F';
+}
+
+function getOrderedFloorsForRack(rack) {
+    const asc = whState.config.floorOrder === 'asc';
+    const reversed = isReversedRack(rack);
+    if (reversed) {
+        return asc ? [3, 2, 1] : [1, 2, 3];
+    }
+    return asc ? [1, 2, 3] : [3, 2, 1];
+}
+
 function getOrderedFloors() {
-    return whState.config.floorOrder === 'asc' ? [1, 2, 3] : [3, 2, 1];
+    return getOrderedFloorsForRack('A');
+}
+
+function getFloorLabelText(floor, rack) {
+    const f = Number(floor);
+    if (isReversedRack(rack)) {
+        if (f === 1) return '상단 · 3층';
+        if (f === 2) return '중단 · 2층';
+        return '하단 · 1층';
+    }
+    if (f === 3) return '3층 · 상단';
+    if (f === 2) return '2층 · 중단';
+    return '1층 · 하단';
+}
+
+function getFloorOptionText(floor, rack) {
+    const f = Number(floor);
+    if (isReversedRack(rack)) {
+        if (f === 1) return 'F-1 (상단 · 3층)';
+        if (f === 2) return 'F-2 (중단 · 2층)';
+        return 'F-3 (하단 · 1층)';
+    }
+    if (f === 3) return '3층 (상단)';
+    if (f === 2) return '2층 (중단)';
+    return '1층 (하단)';
 }
 
 function createDefaultDemoData() {
@@ -1326,7 +1352,7 @@ function createDefaultDemoData() {
         plannedOutDate: s[4],
         qty: s[5],
         unit: s[6],
-        minStock: s[7],
+        minStock: 0,
         updatedAt: now,
         updatedBy: '초기이관'
     }));
@@ -1930,7 +1956,11 @@ function enqueueOrExecuteWrite(payload) {
         try {
             await flushPendingQueue();
             const res = await apiRequest(payload);
-            applyServerState(res);
+            // 진행 중인 후속 낙관적 변경이 없을 때만 서버 스냅샷으로 화면 동기화 (깜빡임 방지)
+            if (pendingWriteCount <= 1) {
+                applyServerState(res);
+                if (typeof renderActiveView === 'function') renderActiveView();
+            }
             const qLen = getPendingQueue().length;
             if (qLen === 0) {
                 const modeText = isDemoMode() ? '로컬 저장됨' : '동기화 완료';
@@ -1940,6 +1970,7 @@ function enqueueOrExecuteWrite(payload) {
         } catch (err) {
             if (err instanceof ApiBusinessError) {
                 setSyncBadge('<span class="material-symbols-outlined text-[13px] text-red-500">error</span> 오류 확인');
+                loadAllData().catch(() => {});
                 throw err;
             }
             // 네트워크 에러일 때만 오프라인 재시도 큐에 보관
@@ -1998,8 +2029,8 @@ function submitUpsertItem(payload) {
     return enqueueOrExecuteWrite({ action: 'upsertItem', ...payload });
 }
 
-function submitDeleteItem(itemId, worker) {
-    return enqueueOrExecuteWrite({ action: 'deleteItem', itemId, worker, txId: generateId('DEL') });
+function submitDeleteItem(itemId, worker, txId) {
+    return enqueueOrExecuteWrite({ action: 'deleteItem', itemId, worker, txId: txId || generateId('DEL') });
 }
 
 function submitUndoTransaction(targetTxId, worker) {
@@ -2286,7 +2317,7 @@ function updateMobileHeaderLocation() {
         return;
     }
     el.textContent = whState.activeFloor
-        ? `${whState.activeRack}-${whState.activeFloor} (${whState.activeFloor}층)`
+        ? `${whState.activeRack}-${whState.activeFloor} (${getFloorLabelText(whState.activeFloor, whState.activeRack)})`
         : `RACK ${whState.activeRack}`;
 }
 
@@ -2329,40 +2360,6 @@ function toggleShowAllFloors() {
     renderRackView();
 }
 
-function setActionMode(mode) {
-    whState.actionMode = mode === 'IN' ? 'IN' : 'OUT';
-    const outBtn = document.getElementById('mode-btn-out');
-    const inBtn = document.getElementById('mode-btn-in');
-    if (outBtn && inBtn) {
-        if (whState.actionMode === 'OUT') {
-            outBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 bg-primary text-white shadow-sm';
-            inBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 text-text-muted';
-        } else {
-            outBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 text-text-muted';
-            inBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-black transition-all flex items-center gap-1 bg-emerald-600 text-white shadow-sm';
-        }
-    }
-
-    // 출고 전환 시 현재 재고를 초과해 담긴 항목이 있으면 안전하게 클램프
-    if (whState.actionMode === 'OUT') {
-        Object.keys(whState.tray).forEach(id => {
-            const item = whState.items.find(it => it.itemId === id);
-            const maxQty = item ? (Number(item.qty) || 0) : 0;
-            if (maxQty <= 0) delete whState.tray[id];
-            else if (whState.tray[id] > maxQty) whState.tray[id] = maxQty;
-        });
-    }
-
-    renderRackView();
-    if (typeof renderFloatingTrayBar === 'function') renderFloatingTrayBar();
-}
-
-function isLowStock(item) {
-    const qty = Number(item.qty) || 0;
-    const min = Number(item.minStock) || 0;
-    return qty === 0 || (min > 0 && qty <= min);
-}
-
 function renderPlannedDateBadge(dateStr) {
     const norm = normalizeDateStr(dateStr);
     if (!norm) return '';
@@ -2375,7 +2372,7 @@ function renderPlannedDateBadge(dateStr) {
             label = `예정지연 (${norm})`;
         } else if (diff === 0) {
             cls = 'bg-red-500/15 text-red-700 dark:text-red-300 border-red-500/30';
-            label = `오늘 출고예정`;
+            label = '오늘 출고예정';
         } else if (diff <= 3) {
             cls = 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30';
             label = `D-${diff} (${norm.slice(5)})`;
@@ -2392,25 +2389,14 @@ function renderRackSwitcher() {
 
     el.innerHTML = RACKS.map(r => {
         const rackItems = whState.items.filter(it => it.rack === r);
-        const lowCount = rackItems.filter(isLowStock).length;
         const activeCls = whState.activeRack === r ? 'active' : '';
-        const dotHtml = lowCount > 0
-            ? `<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-amber-500 ring-2 ring-surface" title="재고 부족 ${lowCount}종"></span>`
-            : '';
         return `
             <button type="button" data-rack-pill="${r}" onclick="selectRack('${r}')" class="rack-pill ${activeCls}">
                 <span>${r}</span>
                 <span class="text-[9px] font-bold opacity-75 leading-none mt-0.5">${rackItems.length}종</span>
-                ${dotHtml}
             </button>
         `;
     }).join('');
-}
-
-function getFloorLabelText(floor) {
-    if (floor === 3) return '3층 · 상단';
-    if (floor === 2) return '2층 · 중단';
-    return '1층 · 하단';
 }
 
 function renderRackView() {
@@ -2430,36 +2416,33 @@ function renderRackView() {
 
     const rack = whState.activeRack;
     const rackItems = whState.items.filter(it => it.rack === rack);
-    const floors = getOrderedFloors();
+    const floors = getOrderedFloorsForRack(rack);
 
     // 1) 3단 랙 그래픽 뷰
     if (whState.activeFloor === null && !whState.showAllFloors) {
         floorBox.classList.add('hidden');
         visualBox.classList.remove('hidden');
 
-        const lowCount = rackItems.filter(isLowStock).length;
         const totalQty = rackItems.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
 
         const shelvesHtml = floors.map(floor => {
             const items = rackItems.filter(it => Number(it.floor) === floor);
-            const floorLow = items.filter(isLowStock).length;
             const chipsHtml = items.length > 0
                 ? items.map(it => {
-                    const low = isLowStock(it);
-                    const chipCls = Number(it.qty) === 0
-                        ? 'bg-red-500/12 text-red-700 dark:text-red-300 border-red-500/30'
-                        : (low
-                            ? 'bg-amber-500/12 text-amber-800 dark:text-amber-300 border-amber-500/30'
-                            : 'bg-background text-text-main border-border');
-                    const trayQty = whState.tray[it.itemId] || 0;
-                    const trayTag = trayQty > 0 ? `<span class="ml-1 px-1 rounded bg-primary text-white text-[9px]">${trayQty}</span>` : '';
-                    return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold ${chipCls}">
+                    const delta = Number(whState.tray[it.itemId]) || 0;
+                    let trayTag = '';
+                    if (delta < 0) {
+                        trayTag = `<span class="ml-1 px-1 rounded bg-primary text-white text-[9px]">${delta}</span>`;
+                    } else if (delta > 0) {
+                        trayTag = `<span class="ml-1 px-1 rounded bg-emerald-600 text-white text-[9px]">+${delta}</span>`;
+                    }
+                    return `<span class="inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold bg-background text-text-main border-border">
                         <span class="truncate max-w-[140px]">${escHtml(it.name)}</span>
                         <span class="font-black qty-num opacity-80">${Number(it.qty)}${escHtml(it.unit)}</span>
                         ${trayTag}
                     </span>`;
                 }).join('')
-                : `<span class="text-xs font-semibold text-text-muted">보관된 품목 없음 · 터치하여 추가</span>`;
+                : '<span class="text-xs font-semibold text-text-muted">보관된 품목 없음 · 터치하여 입장</span>';
 
             return `
                 <div class="rack-shelf-slot">
@@ -2467,10 +2450,9 @@ function renderRackView() {
                         <div class="flex items-center justify-between gap-2 mb-2.5">
                             <div class="flex items-center gap-2">
                                 <span class="px-2.5 py-1 rounded-lg bg-primary text-white text-xs font-black tracking-tight">${rack}-${floor}</span>
-                                <span class="text-sm font-black text-text-main">${getFloorLabelText(floor)}</span>
+                                <span class="text-sm font-black text-text-main">${escHtml(getFloorLabelText(floor, rack))}</span>
                             </div>
                             <div class="flex items-center gap-1.5">
-                                ${floorLow > 0 ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">부족 ${floorLow}</span>` : ''}
                                 <span class="px-2 py-0.5 rounded-full bg-background border border-border text-[11px] font-extrabold text-text-muted">${items.length}종</span>
                                 <span class="material-symbols-outlined text-[20px] text-primary">chevron_right</span>
                             </div>
@@ -2504,6 +2486,8 @@ function renderRackView() {
             </div>
         ` : '';
 
+        const reversedHint = isReversedRack(rack) ? ' · 역순 배치 (위 F-1 · 아래 F-3)' : '';
+
         visualBox.innerHTML = `
             ${onboardingCard}
             <div class="bg-surface border border-border rounded-2xl p-3.5 md:p-5 shadow-sm">
@@ -2512,10 +2496,9 @@ function renderRackView() {
                         <div class="w-10 h-10 rounded-xl bg-primary text-white font-black text-xl flex items-center justify-center shadow-md">${rack}</div>
                         <div>
                             <h2 class="text-lg font-black leading-tight">RACK ${rack}</h2>
-                            <p class="text-[11px] font-bold text-text-muted">총 ${rackItems.length}종 · 합계 ${totalQty} · 층을 터치해 입장하세요</p>
+                            <p class="text-[11px] font-bold text-text-muted">총 ${rackItems.length}종 · 합계 ${totalQty}${reversedHint} · 층을 터치해 입장하세요</p>
                         </div>
                     </div>
-                    ${lowCount > 0 ? `<span class="px-2.5 py-1 rounded-full bg-red-500/10 text-red-600 dark:text-red-400 text-[11px] font-black">주의 ${lowCount}종</span>` : ''}
                 </div>
 
                 <div class="rack-frame">${shelvesHtml}</div>
@@ -2543,14 +2526,11 @@ function renderRackView() {
                 </button>
                 <div class="flex items-center gap-1.5">
                     <span class="text-base font-black text-primary">${whState.showAllFloors ? `RACK ${rack} 전체` : `${rack}-${whState.activeFloor}`}</span>
-                    <span class="text-xs font-bold text-text-muted">${whState.showAllFloors ? '1~3층 전체' : getFloorLabelText(whState.activeFloor)}</span>
+                    <span class="text-xs font-bold text-text-muted">${whState.showAllFloors ? '전체 층' : escHtml(getFloorLabelText(whState.activeFloor, rack))}</span>
                 </div>
             </div>
             <div class="flex items-center gap-1.5">
                 ${floorPills}
-                <button type="button" onclick="openAddItemModal('${rack}', ${whState.activeFloor || 1})" class="ml-1 px-2.5 py-1.5 rounded-lg bg-primary/10 text-primary text-xs font-black flex items-center gap-0.5">
-                    <span class="material-symbols-outlined text-[15px]">add</span>추가
-                </button>
             </div>
         </div>
     `;
@@ -2559,18 +2539,25 @@ function renderRackView() {
         const items = rackItems.filter(it => Number(it.floor) === floor);
         const cardsHtml = items.length > 0
             ? items.map(renderItemActionCard).join('')
-            : `<div class="bg-surface border border-dashed border-border rounded-2xl p-6 text-center space-y-2">
+            : `<div class="bg-surface border border-border rounded-2xl p-5 text-center">
                     <p class="text-xs font-bold text-text-muted">${rack}-${floor} 선반에 등록된 자재가 없습니다.</p>
-                    <button type="button" onclick="openAddItemModal('${rack}', ${floor})" class="px-3.5 py-2 rounded-xl bg-primary text-white text-xs font-black">이 층에 자재 등록하기</button>
                </div>`;
+
+        const addItemFooterBtn = `
+            <button type="button" data-floor-add-item-btn="${rack}-${floor}" onclick="openAddItemModal('${rack}', ${floor})" class="w-full py-3 rounded-2xl border-2 border-dashed border-border hover:border-primary hover:text-primary bg-surface/70 text-xs font-black text-text-muted flex items-center justify-center gap-1.5 transition-colors">
+                <span class="material-symbols-outlined text-[18px]">add_circle</span>
+                <span>${rack}-${floor} 품목 추가</span>
+            </button>
+        `;
 
         return `
             <div class="space-y-2.5">
                 ${whState.showAllFloors ? `<div class="flex items-center justify-between px-1 pt-1">
-                    <span class="text-xs font-black text-primary">${rack}-${floor} (${getFloorLabelText(floor)})</span>
+                    <span class="text-xs font-black text-primary">${rack}-${floor} (${escHtml(getFloorLabelText(floor, rack))})</span>
                     <span class="text-[11px] font-bold text-text-muted">${items.length}종</span>
                 </div>` : ''}
                 ${cardsHtml}
+                ${addItemFooterBtn}
             </div>
         `;
     }).join('');
@@ -2580,25 +2567,37 @@ function renderRackView() {
 
 function renderItemActionCard(item) {
     const qty = Number(item.qty) || 0;
-    const min = Number(item.minStock) || 0;
-    const trayVal = whState.tray[item.itemId] || 0;
-    const isOut = whState.actionMode === 'OUT';
-    const predictedQty = isOut ? (qty - trayVal) : (qty + trayVal);
-    const low = isLowStock(item);
+    const delta = Number(whState.tray[item.itemId]) || 0;
+    const predictedQty = qty + delta;
 
-    let stockBadge = '';
-    if (qty === 0) {
-        stockBadge = `<span class="px-2 py-0.5 rounded-md bg-red-500/15 text-red-700 dark:text-red-300 text-[10px] font-black">재고 없음</span>`;
-    } else if (low) {
-        stockBadge = `<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">부족 (안전 ${min})</span>`;
+    let activeBorder = 'border-border';
+    if (delta < 0) activeBorder = 'border-primary ring-2 ring-primary/15';
+    else if (delta > 0) activeBorder = 'border-emerald-600 ring-2 ring-emerald-500/15';
+
+    const disableMinus = predictedQty <= 0;
+
+    let deltaLabel = '변동';
+    let deltaText = '0';
+    let deltaTextCls = 'text-text-muted';
+    let predCls = 'text-text-muted';
+    if (delta < 0) {
+        deltaLabel = '출고';
+        deltaText = String(delta);
+        deltaTextCls = 'text-primary';
+        predCls = 'text-primary';
+    } else if (delta > 0) {
+        deltaLabel = '입고';
+        deltaText = `+${delta}`;
+        deltaTextCls = 'text-emerald-600 dark:text-emerald-400';
+        predCls = 'text-emerald-600 dark:text-emerald-400';
     }
 
-    const activeBorder = trayVal > 0
-        ? (isOut ? 'border-primary ring-2 ring-primary/15' : 'border-emerald-600 ring-2 ring-emerald-500/15')
-        : 'border-border';
-
-    const disablePlus = isOut && trayVal >= qty;
-    const disableMinus = trayVal <= 0;
+    const minusBtnCls = delta < 0
+        ? 'bg-primary text-white shadow-sm'
+        : 'border border-primary/30 bg-primary/10 text-primary';
+    const plusBtnCls = delta > 0
+        ? 'bg-emerald-600 text-white shadow-sm'
+        : 'border border-emerald-600/30 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300';
 
     return `
         <div data-item-card="${escHtml(item.itemId)}" class="bg-surface border-2 ${activeBorder} rounded-2xl p-3.5 shadow-sm transition-all">
@@ -2606,7 +2605,6 @@ function renderItemActionCard(item) {
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                         <span class="px-2 py-0.5 rounded-md bg-background border border-border text-[10px] font-black text-text-muted">${escHtml(item.rack)}-${Number(item.floor)}</span>
-                        ${stockBadge}
                         ${renderPlannedDateBadge(item.plannedOutDate)}
                     </div>
                     <h3 class="text-[15px] font-black text-text-main leading-snug break-words">${escHtml(item.name)}</h3>
@@ -2621,21 +2619,21 @@ function renderItemActionCard(item) {
                 <div>
                     <div class="text-[11px] font-bold text-text-muted">현재 재고</div>
                     <div class="flex items-baseline gap-1.5">
-                        <span class="text-xl font-black qty-num ${qty === 0 ? 'text-red-600 dark:text-red-400' : 'text-text-main'}">${qty}</span>
+                        <span class="text-xl font-black qty-num text-text-main">${qty}</span>
                         <span class="text-xs font-extrabold text-text-muted">${escHtml(item.unit)}</span>
-                        ${trayVal > 0 ? `<span class="text-xs font-black ${isOut ? 'text-primary' : 'text-emerald-600 dark:text-emerald-400'} qty-num">→ ${predictedQty}</span>` : ''}
+                        ${delta !== 0 ? `<span class="text-xs font-black ${predCls} qty-num">→ ${predictedQty}</span>` : ''}
                     </div>
                 </div>
 
                 <div class="flex items-center gap-1.5">
-                    <button type="button" data-stepper-minus="${escHtml(item.itemId)}" onclick="adjustTrayQty('${escHtml(item.itemId)}', -1)" ${disableMinus ? 'disabled' : ''} class="stepper-btn border border-border bg-background text-text-main disabled:opacity-35">
+                    <button type="button" data-stepper-minus="${escHtml(item.itemId)}" onclick="adjustTrayQty('${escHtml(item.itemId)}', -1)" ${disableMinus ? 'disabled' : ''} class="stepper-btn ${minusBtnCls} disabled:opacity-35" aria-label="출고 1개 빼기">
                         <span class="material-symbols-outlined text-[22px]">remove</span>
                     </button>
                     <div class="w-12 text-center">
-                        <div class="text-[9px] font-extrabold text-text-muted leading-none">${isOut ? '출고' : '입고'}</div>
-                        <div data-stepper-val="${escHtml(item.itemId)}" class="text-lg font-black qty-num ${trayVal > 0 ? (isOut ? 'text-primary' : 'text-emerald-600 dark:text-emerald-400') : 'text-text-muted'}">${trayVal}</div>
+                        <div class="text-[9px] font-extrabold text-text-muted leading-none">${deltaLabel}</div>
+                        <div data-stepper-val="${escHtml(item.itemId)}" class="text-lg font-black qty-num ${deltaTextCls}">${deltaText}</div>
                     </div>
-                    <button type="button" data-stepper-plus="${escHtml(item.itemId)}" onclick="adjustTrayQty('${escHtml(item.itemId)}', 1)" ${disablePlus ? 'disabled' : ''} class="stepper-btn ${isOut ? 'bg-primary text-white' : 'bg-emerald-600 text-white'} disabled:opacity-35 shadow-sm">
+                    <button type="button" data-stepper-plus="${escHtml(item.itemId)}" onclick="adjustTrayQty('${escHtml(item.itemId)}', 1)" class="stepper-btn ${plusBtnCls}" aria-label="입고 1개 넣기">
                         <span class="material-symbols-outlined text-[22px]">add</span>
                     </button>
                 </div>
@@ -2644,25 +2642,23 @@ function renderItemActionCard(item) {
     `;
 }
 
-function adjustTrayQty(itemId, delta) {
+function adjustTrayQty(itemId, step) {
     const item = whState.items.find(it => it.itemId === itemId);
     if (!item) return;
 
-    const current = whState.tray[itemId] || 0;
-    let next = current + delta;
+    const qty = Number(item.qty) || 0;
+    const currentDelta = Number(whState.tray[itemId]) || 0;
+    const nextDelta = currentDelta + step;
 
-    if (whState.actionMode === 'OUT') {
-        const maxQty = Number(item.qty) || 0;
-        if (next > maxQty) {
-            showToast(`현재 재고(${maxQty} ${item.unit})보다 많이 출고할 수 없습니다.`, 'warning');
-            next = maxQty;
-        }
+    if (qty + nextDelta < 0) {
+        showToast(`현재 재고(${qty} ${item.unit})보다 많이 뺄 수 없습니다.`, 'warning');
+        return;
     }
 
-    if (next <= 0) {
+    if (nextDelta === 0) {
         delete whState.tray[itemId];
     } else {
-        whState.tray[itemId] = next;
+        whState.tray[itemId] = nextDelta;
     }
 
     renderRackView();
@@ -2671,17 +2667,18 @@ function adjustTrayQty(itemId, delta) {
 
 // [Module: tray_modal.js]
 // ============================================================================
-// HITACHI Warehouse Manager - 플로팅 트레이 & 출고/입고 확정 (tray_modal.js)
+// HITACHI Warehouse Manager - 플로팅 트레이 & 통합 출고/입고 확정 (tray_modal.js)
 // ============================================================================
 
 let selectedReasonPreset = '';
+let isTraySubmitting = false;
 
 function getTrayEntries() {
     return Object.entries(whState.tray)
-        .filter(([, q]) => Number(q) > 0)
-        .map(([itemId, q]) => {
+        .filter(([, delta]) => Number(delta) !== 0)
+        .map(([itemId, delta]) => {
             const item = whState.items.find(it => it.itemId === itemId);
-            return item ? { item, qty: Number(q) } : null;
+            return item ? { item, delta: Number(delta) } : null;
         })
         .filter(Boolean);
 }
@@ -2696,22 +2693,40 @@ function renderFloatingTrayBar() {
         return;
     }
 
-    const totalSum = entries.reduce((acc, e) => acc + e.qty, 0);
-    const isOut = whState.actionMode === 'OUT';
+    const outEntries = entries.filter(e => e.delta < 0);
+    const inEntries = entries.filter(e => e.delta > 0);
+    const outSum = outEntries.reduce((acc, e) => acc + Math.abs(e.delta), 0);
+    const inSum = inEntries.reduce((acc, e) => acc + e.delta, 0);
 
     const badge = document.getElementById('tray-mode-badge');
     const summary = document.getElementById('tray-summary-text');
     const preview = document.getElementById('tray-items-preview');
 
     if (badge) {
-        badge.textContent = isOut ? '출고 대기' : '입고 대기';
-        badge.className = `px-2 py-0.5 rounded-md text-[10px] font-black ${isOut ? 'bg-primary text-white' : 'bg-emerald-600 text-white'}`;
+        if (outEntries.length > 0 && inEntries.length > 0) {
+            badge.textContent = '출고 · 입고';
+            badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-black bg-slate-700 text-white';
+        } else if (outEntries.length > 0) {
+            badge.textContent = '출고 대기';
+            badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-black bg-primary text-white';
+        } else {
+            badge.textContent = '입고 대기';
+            badge.className = 'px-2 py-0.5 rounded-md text-[10px] font-black bg-emerald-600 text-white';
+        }
     }
+
     if (summary) {
-        summary.textContent = `${entries.length}종 ${totalSum}개 ${isOut ? '출고' : '입고'} 준비`;
+        const parts = [];
+        if (outEntries.length > 0) parts.push(`출고 ${outEntries.length}종(${outSum})`);
+        if (inEntries.length > 0) parts.push(`입고 ${inEntries.length}종(${inSum})`);
+        summary.textContent = parts.join(' · ');
     }
+
     if (preview) {
-        preview.textContent = entries.map(e => `${e.item.name} (${e.qty}${e.item.unit})`).join(' · ');
+        preview.textContent = entries.map(e => {
+            const sign = e.delta > 0 ? `+${e.delta}` : String(e.delta);
+            return `${e.item.name} (${sign}${e.item.unit})`;
+        }).join(' · ');
     }
 
     bar.classList.remove('hidden');
@@ -2762,28 +2777,31 @@ function selectReasonChip(reason) {
 function openTrayConfirmModal() {
     const entries = getTrayEntries();
     if (entries.length === 0) {
-        showToast('먼저 수량을 1개 이상 선택하세요.', 'warning');
+        showToast('먼저 수량을 1개 이상 조절하세요.', 'warning');
         return;
     }
 
+    isTraySubmitting = false;
     const modal = document.getElementById('tray-confirm-modal');
     const titleEl = document.getElementById('tray-modal-title');
     const itemsBox = document.getElementById('tray-confirm-items');
     const submitBtn = document.getElementById('tray-submit-btn');
-    const isOut = whState.actionMode === 'OUT';
 
     if (titleEl) {
-        titleEl.innerHTML = `<span class="material-symbols-outlined ${isOut ? 'text-primary' : 'text-emerald-600'}">fact_check</span><span>${isOut ? '출고 최종 확정' : '입고 / 반납 최종 확정'}</span>`;
+        titleEl.innerHTML = '<span class="material-symbols-outlined text-primary">fact_check</span><span>재고 변동 최종 확정</span>';
     }
     if (submitBtn) {
-        submitBtn.className = `flex-1 py-3 rounded-xl ${isOut ? 'bg-primary hover:bg-red-700' : 'bg-emerald-600 hover:bg-emerald-700'} text-white text-sm font-black shadow-md flex items-center justify-center gap-1.5`;
-        submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">check_circle</span><span>${entries.length}종 ${isOut ? '출고' : '입고'} 반영</span>`;
+        submitBtn.disabled = false;
+        submitBtn.className = 'flex-1 py-3 rounded-xl bg-primary hover:bg-red-700 text-white text-sm font-black shadow-md flex items-center justify-center gap-1.5 disabled:opacity-50';
+        submitBtn.innerHTML = `<span class="material-symbols-outlined text-[18px]">check_circle</span><span>${entries.length}종 재고 반영</span>`;
     }
 
     if (itemsBox) {
-        itemsBox.innerHTML = entries.map(({ item, qty }) => {
+        itemsBox.innerHTML = entries.map(({ item, delta }) => {
             const before = Number(item.qty) || 0;
-            const after = isOut ? (before - qty) : (before + qty);
+            const after = before + delta;
+            const isOut = delta < 0;
+            const signStr = delta > 0 ? `+${delta}` : String(delta);
             return `
                 <div class="p-3 rounded-xl bg-background border border-border flex items-center justify-between gap-2">
                     <div class="min-w-0">
@@ -2791,7 +2809,7 @@ function openTrayConfirmModal() {
                         <div class="text-xs font-black text-text-main truncate">${escHtml(item.name)}</div>
                     </div>
                     <div class="text-right flex-shrink-0">
-                        <div class="text-xs font-black ${isOut ? 'text-primary' : 'text-emerald-600 dark:text-emerald-400'} qty-num">${isOut ? '-' : '+'}${qty} ${escHtml(item.unit)}</div>
+                        <div class="text-xs font-black ${isOut ? 'text-primary' : 'text-emerald-600 dark:text-emerald-400'} qty-num">${signStr} ${escHtml(item.unit)}</div>
                         <div class="text-[10px] font-bold text-text-muted qty-num">${before} → ${after}</div>
                     </div>
                 </div>
@@ -2818,7 +2836,9 @@ function closeTrayConfirmModal() {
     if (modal) modal.classList.add('hidden');
 }
 
-async function submitTrayTransaction() {
+function submitTrayTransaction() {
+    const modal = document.getElementById('tray-confirm-modal');
+    if (isTraySubmitting || !modal || modal.classList.contains('hidden')) return;
     const entries = getTrayEntries();
     if (entries.length === 0) return;
 
@@ -2829,69 +2849,130 @@ async function submitTrayTransaction() {
         return;
     }
 
+    isTraySubmitting = true;
+    const submitBtn = document.getElementById('tray-submit-btn');
+    if (submitBtn) submitBtn.disabled = true;
+
     whState.currentWorker = worker;
     localStorage.setItem(WH_STORAGE_KEYS.WORKER, worker);
     if (typeof updateWorkerDisplay === 'function') updateWorkerDisplay();
 
     const reason = (document.getElementById('tray-reason-input')?.value || '').trim();
-    const txType = whState.actionMode;
-    const txItems = entries.map(e => ({
-        itemId: e.item.itemId,
-        delta: e.qty,
-        txId: generateId('TX')
-    }));
+    const now = formatNowKST();
 
-    const submitBtn = document.getElementById('tray-submit-btn');
-    if (submitBtn) submitBtn.disabled = true;
+    const outItems = [];
+    const inItems = [];
+    const completedIds = [];
+    const optimisticLogs = [];
 
-    try {
-        const res = await submitBatchTransaction({
+    // 1. 낙관적 UI 상태 즉시 반영 (체감 지연 0ms)
+    entries.forEach(({ item, delta }) => {
+        const txId = generateId('TX');
+        completedIds.push(txId);
+
+        const before = Number(item.qty) || 0;
+        const after = Math.max(0, before + delta);
+        item.qty = after;
+        item.updatedAt = now;
+        item.updatedBy = worker;
+
+        const txType = delta < 0 ? 'OUT' : 'IN';
+        optimisticLogs.unshift({
+            txId: txId,
+            timestamp: now,
             type: txType,
+            itemId: item.itemId,
+            itemName: item.name,
+            rack: item.rack,
+            floor: item.floor,
+            delta: delta,
+            qtyBefore: before,
+            qtyAfter: after,
+            unit: item.unit,
             worker: worker,
             reason: reason,
-            items: txItems
+            plannedOutDate: item.plannedOutDate || ''
         });
 
-        whState.tray = {};
-        closeTrayConfirmModal();
-        renderFloatingTrayBar();
-        if (typeof renderActiveView === 'function') renderActiveView();
+        const op = { itemId: item.itemId, delta: Math.abs(delta), txId: txId };
+        if (delta < 0) outItems.push(op);
+        else inItems.push(op);
+    });
 
-        const completedIds = (res && Array.isArray(res.txIds) && res.txIds.length > 0)
-            ? res.txIds
-            : txItems.map(x => x.txId);
+    whState.logs = [...optimisticLogs, ...whState.logs].slice(0, 300);
+    whState.tray = {};
+    closeTrayConfirmModal();
+    if (typeof renderActiveView === 'function') renderActiveView();
 
-        const labelVerb = txType === 'OUT' ? '출고' : '입고';
-        if (res && res.queuedOffline) {
-            showToast(`${entries.length}종 ${labelVerb} 내역이 오프라인 큐에 저장되었습니다.`, 'info');
-        } else {
-            showToast(`${entries.length}종 ${labelVerb} 처리 완료 (${worker})`, 'success', {
-                label: '실행 취소',
-                onClick: () => undoLastBatch(completedIds)
-            });
-        }
-    } catch (err) {
-        showToast(formatBusinessErrorMsg(err), 'error');
-        if (err instanceof ApiBusinessError && err.code === 'INSUFFICIENT_STOCK') {
-            await loadAllData().catch(() => {});
-        }
-    } finally {
-        if (submitBtn) submitBtn.disabled = false;
+    showToast(`${entries.length}종 재고 반영 완료 (${worker})`, 'success', {
+        label: '실행 취소',
+        onClick: () => undoLastBatch(completedIds)
+    });
+
+    // 2. 백엔드 직렬 비동기 동기화 (OUT/IN 분리 호환 전송)
+    const tasks = [];
+    if (outItems.length > 0) {
+        tasks.push(submitBatchTransaction({ type: 'OUT', worker, reason, items: outItems }));
     }
+    if (inItems.length > 0) {
+        tasks.push(submitBatchTransaction({ type: 'IN', worker, reason, items: inItems }));
+    }
+
+    Promise.all(tasks).catch(err => {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    });
 }
 
-async function undoLastBatch(txIds) {
+function undoLastBatch(txIds) {
     if (!Array.isArray(txIds) || txIds.length === 0) return;
     const worker = whState.currentWorker || '취소';
-    try {
+    const now = formatNowKST();
+
+    // 1. 낙관적 UI 즉시 원복
+    txIds.forEach(txId => {
+        const undoId = 'UNDO_' + txId;
+        if (whState.logs.some(l => l.txId === undoId)) return;
+        const origLog = whState.logs.find(l => l.txId === txId);
+        if (!origLog) return;
+        const item = whState.items.find(it => it.itemId === origLog.itemId);
+        if (!item) return;
+
+        const compensate = -(Number(origLog.delta) || 0);
+        const before = Number(item.qty) || 0;
+        const after = Math.max(0, before + compensate);
+        item.qty = after;
+        item.updatedAt = now;
+        item.updatedBy = worker;
+
+        whState.logs.unshift({
+            txId: undoId,
+            timestamp: now,
+            type: compensate >= 0 ? 'IN' : 'OUT',
+            itemId: item.itemId,
+            itemName: item.name,
+            rack: item.rack,
+            floor: item.floor,
+            delta: after - before,
+            qtyBefore: before,
+            qtyAfter: after,
+            unit: item.unit,
+            worker: worker,
+            reason: `실행 취소 (${txId})`,
+            plannedOutDate: item.plannedOutDate || ''
+        });
+    });
+
+    if (typeof renderActiveView === 'function') renderActiveView();
+    showToast('방금 처리한 작업이 취소되어 재고가 원복되었습니다.', 'info');
+
+    // 2. 백그라운드 서버 취소 전송
+    (async () => {
         for (const txId of txIds) {
             await submitUndoTransaction(txId, worker);
         }
-        if (typeof renderActiveView === 'function') renderActiveView();
-        showToast('방금 처리한 작업이 취소되어 재고가 원복되었습니다.', 'info');
-    } catch (err) {
+    })().catch(err => {
         showToast(formatBusinessErrorMsg(err), 'error');
-    }
+    });
 }
 
 // [Module: item_crud.js]
@@ -2900,6 +2981,35 @@ async function undoLastBatch(txIds) {
 // ============================================================================
 
 let activeCrudTab = 'info';
+let isCrudSubmitting = false;
+
+function populateFloorSelect(selectId, rack, selectedFloor) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const ordered = getOrderedFloorsForRack(rack);
+    sel.innerHTML = ordered.map(f => `<option value="${f}">${escHtml(getFloorOptionText(f, rack))}</option>`).join('');
+    const targetVal = ordered.includes(Number(selectedFloor)) ? String(selectedFloor) : String(ordered[0]);
+    sel.value = targetVal;
+}
+
+function syncCrudFloorOptions() {
+    const rack = document.getElementById('crud-rack')?.value || 'A';
+    const curFloor = document.getElementById('crud-floor')?.value;
+    populateFloorSelect('crud-floor', rack, curFloor);
+}
+
+function syncMoveFloorOptions() {
+    const rack = document.getElementById('move-to-rack')?.value || 'A';
+    const curFloor = document.getElementById('move-to-floor')?.value;
+    populateFloorSelect('move-to-floor', rack, curFloor);
+}
+
+function setCrudButtonsDisabled(disabled) {
+    ['crud-save-btn', 'crud-move-btn', 'crud-adjust-btn', 'crud-delete-btn'].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.disabled = disabled;
+    });
+}
 
 function switchCrudTab(tab) {
     activeCrudTab = tab;
@@ -2922,17 +3032,19 @@ function openAddItemModal(defaultRack, defaultFloor) {
     const rack = RACKS.includes(defaultRack) ? defaultRack : whState.activeRack;
     const floor = (Number(defaultFloor) >= 1 && Number(defaultFloor) <= 3) ? Number(defaultFloor) : (whState.activeFloor || 1);
 
+    isCrudSubmitting = false;
+    setCrudButtonsDisabled(false);
+
     document.getElementById('crud-modal-title').innerHTML = '<span class="material-symbols-outlined text-primary">add_box</span><span>신규 자재 등록</span>';
     document.getElementById('crud-tabs-bar').classList.add('hidden');
     document.getElementById('crud-delete-btn').classList.add('hidden');
 
     document.getElementById('crud-item-id').value = '';
     document.getElementById('crud-rack').value = rack;
-    document.getElementById('crud-floor').value = String(floor);
+    populateFloorSelect('crud-floor', rack, floor);
     document.getElementById('crud-name').value = '';
     document.getElementById('crud-qty').value = '1';
     document.getElementById('crud-unit').value = 'EA';
-    document.getElementById('crud-min-stock').value = '1';
     document.getElementById('crud-purpose').value = '';
     document.getElementById('crud-planned-date').value = '';
 
@@ -2944,24 +3056,26 @@ function openEditItemModal(itemId, initialTab) {
     const item = whState.items.find(it => it.itemId === itemId);
     if (!item) return;
 
+    isCrudSubmitting = false;
+    setCrudButtonsDisabled(false);
+
     document.getElementById('crud-modal-title').innerHTML = `<span class="material-symbols-outlined text-primary">inventory_2</span><span>${escHtml(item.name)}</span>`;
     document.getElementById('crud-tabs-bar').classList.remove('hidden');
     document.getElementById('crud-delete-btn').classList.remove('hidden');
 
     document.getElementById('crud-item-id').value = item.itemId;
     document.getElementById('crud-rack').value = item.rack;
-    document.getElementById('crud-floor').value = String(item.floor);
+    populateFloorSelect('crud-floor', item.rack, item.floor);
     document.getElementById('crud-name').value = item.name;
     document.getElementById('crud-qty').value = String(item.qty);
     document.getElementById('crud-unit').value = item.unit || 'EA';
-    document.getElementById('crud-min-stock').value = String(item.minStock || 0);
     document.getElementById('crud-purpose').value = item.purpose || '';
     document.getElementById('crud-planned-date').value = normalizeDateStr(item.plannedOutDate);
 
     // 위치 이동 탭 초기화
-    document.getElementById('move-current-loc').textContent = `${item.rack}-${item.floor} (${item.floor}층)`;
+    document.getElementById('move-current-loc').textContent = `${item.rack}-${item.floor} (${getFloorLabelText(item.floor, item.rack)})`;
     document.getElementById('move-to-rack').value = item.rack;
-    document.getElementById('move-to-floor').value = String(item.floor);
+    populateFloorSelect('move-to-floor', item.rack, item.floor);
     document.getElementById('move-reason').value = '';
 
     // 실사 탭 초기화
@@ -2973,18 +3087,29 @@ function openEditItemModal(itemId, initialTab) {
     document.getElementById('item-crud-modal').classList.remove('hidden');
 }
 
-function closeItemCrudModal() {
-    document.getElementById('item-crud-modal').classList.add('hidden');
+function isCrudModalOpen() {
+    const m = document.getElementById('item-crud-modal');
+    return Boolean(m && !m.classList.contains('hidden'));
 }
 
-async function saveItemFromModal() {
-    const itemId = document.getElementById('crud-item-id').value.trim();
+function closeItemCrudModal() {
+    const m = document.getElementById('item-crud-modal');
+    if (m) m.classList.add('hidden');
+    const nameEl = document.getElementById('crud-name');
+    const idEl = document.getElementById('crud-item-id');
+    if (nameEl) nameEl.value = '';
+    if (idEl) idEl.value = '';
+}
+
+function saveItemFromModal() {
+    if (isCrudSubmitting || !isCrudModalOpen()) return;
+
+    const existingId = document.getElementById('crud-item-id').value.trim();
     const rack = document.getElementById('crud-rack').value;
     const floor = Number(document.getElementById('crud-floor').value) || 1;
     const name = document.getElementById('crud-name').value.trim();
     const qty = Math.max(0, Number(document.getElementById('crud-qty').value) || 0);
     const unit = document.getElementById('crud-unit').value.trim() || 'EA';
-    const minStock = Math.max(0, Number(document.getElementById('crud-min-stock').value) || 0);
     const purpose = document.getElementById('crud-purpose').value.trim();
     const plannedOutDate = normalizeDateStr(document.getElementById('crud-planned-date').value);
 
@@ -2993,22 +3118,80 @@ async function saveItemFromModal() {
         return;
     }
 
+    isCrudSubmitting = true;
+    setCrudButtonsDisabled(true);
+
+    const isCreate = !existingId;
+    const finalItemId = existingId || generateId('ITEM');
+    const txId = generateId(isCreate ? 'ADD' : 'UPD');
     const worker = whState.currentWorker || '관리자';
-    try {
-        await submitUpsertItem({
-            item: { itemId, rack, floor, name, qty, unit, minStock, purpose, plannedOutDate },
-            worker: worker,
-            txId: generateId(itemId ? 'UPD' : 'ADD')
+    const now = formatNowKST();
+
+    // 1. 낙관적 UI 즉시 반영
+    let prevQty = 0;
+    const existing = whState.items.find(it => it.itemId === finalItemId);
+    if (existing) {
+        prevQty = Number(existing.qty) || 0;
+        existing.rack = rack;
+        existing.floor = floor;
+        existing.name = name;
+        existing.purpose = purpose;
+        existing.plannedOutDate = plannedOutDate;
+        existing.qty = qty;
+        existing.unit = unit;
+        existing.minStock = 0;
+        existing.updatedAt = now;
+        existing.updatedBy = worker;
+    } else {
+        whState.items.push({
+            itemId: finalItemId,
+            rack,
+            floor,
+            name,
+            purpose,
+            plannedOutDate,
+            qty,
+            unit,
+            minStock: 0,
+            updatedAt: now,
+            updatedBy: worker
         });
-        closeItemCrudModal();
-        if (typeof renderActiveView === 'function') renderActiveView();
-        showToast(itemId ? '품목 정보가 수정되었습니다.' : '신규 자재가 등록되었습니다.', 'success');
-    } catch (err) {
-        showToast(formatBusinessErrorMsg(err), 'error');
     }
+
+    whState.logs.unshift({
+        txId: txId,
+        timestamp: now,
+        type: isCreate ? 'CREATE' : 'UPDATE',
+        itemId: finalItemId,
+        itemName: name,
+        rack: rack,
+        floor: floor,
+        delta: isCreate ? qty : (qty - prevQty),
+        qtyBefore: isCreate ? 0 : prevQty,
+        qtyAfter: qty,
+        unit: unit,
+        worker: worker,
+        reason: isCreate ? '신규 품목 등록' : '품목 정보 수정',
+        plannedOutDate: plannedOutDate
+    });
+
+    closeItemCrudModal();
+    if (typeof renderActiveView === 'function') renderActiveView();
+    showToast(isCreate ? '신규 자재가 등록되었습니다.' : '품목 정보가 수정되었습니다.', 'success');
+
+    // 2. 백그라운드 서버 저장
+    submitUpsertItem({
+        item: { itemId: finalItemId, rack, floor, name, qty, unit, minStock: 0, purpose, plannedOutDate },
+        worker: worker,
+        txId: txId
+    }).catch(err => {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    });
 }
 
-async function moveItemLocation() {
+function moveItemLocation() {
+    if (isCrudSubmitting || !isCrudModalOpen()) return;
+
     const itemId = document.getElementById('crud-item-id').value.trim();
     const toRack = document.getElementById('move-to-rack').value;
     const toFloor = Number(document.getElementById('move-to-floor').value) || 1;
@@ -3016,30 +3199,64 @@ async function moveItemLocation() {
 
     if (!itemId) return;
     const item = whState.items.find(it => it.itemId === itemId);
-    if (item && item.rack === toRack && Number(item.floor) === toFloor) {
+    if (!item) return;
+    if (item.rack === toRack && Number(item.floor) === toFloor) {
         showToast('현재와 동일한 위치입니다.', 'warning');
         return;
     }
 
+    isCrudSubmitting = true;
+    setCrudButtonsDisabled(true);
+
+    const txId = generateId('MOV');
     const worker = whState.currentWorker || '관리자';
-    try {
-        await submitMoveItem({
-            itemId: itemId,
-            toRack: toRack,
-            toFloor: toFloor,
-            reason: reason,
-            worker: worker,
-            txId: generateId('MOV')
-        });
-        closeItemCrudModal();
-        if (typeof renderActiveView === 'function') renderActiveView();
-        showToast(`${toRack}-${toFloor} 위치로 이동되었습니다.`, 'success');
-    } catch (err) {
+    const now = formatNowKST();
+    const fromLoc = `${item.rack}-${item.floor}`;
+    const toLoc = `${toRack}-${toFloor}`;
+
+    // 1. 낙관적 UI 즉시 반영
+    item.rack = toRack;
+    item.floor = toFloor;
+    item.updatedAt = now;
+    item.updatedBy = worker;
+
+    whState.logs.unshift({
+        txId: txId,
+        timestamp: now,
+        type: 'MOVE',
+        itemId: item.itemId,
+        itemName: item.name,
+        rack: toRack,
+        floor: toFloor,
+        delta: 0,
+        qtyBefore: item.qty,
+        qtyAfter: item.qty,
+        unit: item.unit,
+        worker: worker,
+        reason: `${fromLoc} → ${toLoc}${reason ? ' (' + reason + ')' : ''}`,
+        plannedOutDate: item.plannedOutDate || ''
+    });
+
+    closeItemCrudModal();
+    if (typeof renderActiveView === 'function') renderActiveView();
+    showToast(`${toRack}-${toFloor} 위치로 이동되었습니다.`, 'success');
+
+    // 2. 백그라운드 서버 저장
+    submitMoveItem({
+        itemId: itemId,
+        toRack: toRack,
+        toFloor: toFloor,
+        reason: reason,
+        worker: worker,
+        txId: txId
+    }).catch(err => {
         showToast(formatBusinessErrorMsg(err), 'error');
-    }
+    });
 }
 
-async function adjustItemStock() {
+function adjustItemStock() {
+    if (isCrudSubmitting || !isCrudModalOpen()) return;
+
     const itemId = document.getElementById('crud-item-id').value.trim();
     const rawQty = document.getElementById('adjust-new-qty').value;
     const newQty = Number(rawQty);
@@ -3050,48 +3267,111 @@ async function adjustItemStock() {
         return;
     }
 
-    const worker = whState.currentWorker || '관리자';
-    try {
-        await submitAdjustItem({
-            itemId: itemId,
-            newQty: newQty,
-            reason: reason,
-            worker: worker,
-            txId: generateId('ADJ')
-        });
-        closeItemCrudModal();
-        if (typeof renderActiveView === 'function') renderActiveView();
-        showToast('실사 수량이 반영되었습니다.', 'success');
-    } catch (err) {
-        showToast(formatBusinessErrorMsg(err), 'error');
-    }
-}
-
-async function confirmDeleteItem() {
-    const itemId = document.getElementById('crud-item-id').value.trim();
     const item = whState.items.find(it => it.itemId === itemId);
     if (!item) return;
+
+    isCrudSubmitting = true;
+    setCrudButtonsDisabled(true);
+
+    const txId = generateId('ADJ');
+    const worker = whState.currentWorker || '관리자';
+    const now = formatNowKST();
+    const prevQty = Number(item.qty) || 0;
+
+    // 1. 낙관적 UI 즉시 반영
+    item.qty = newQty;
+    item.updatedAt = now;
+    item.updatedBy = worker;
+
+    whState.logs.unshift({
+        txId: txId,
+        timestamp: now,
+        type: 'ADJUST',
+        itemId: item.itemId,
+        itemName: item.name,
+        rack: item.rack,
+        floor: item.floor,
+        delta: newQty - prevQty,
+        qtyBefore: prevQty,
+        qtyAfter: newQty,
+        unit: item.unit,
+        worker: worker,
+        reason: reason,
+        plannedOutDate: item.plannedOutDate || ''
+    });
+
+    closeItemCrudModal();
+    if (typeof renderActiveView === 'function') renderActiveView();
+    showToast('실사 수량이 반영되었습니다.', 'success');
+
+    // 2. 백그라운드 서버 저장
+    submitAdjustItem({
+        itemId: itemId,
+        newQty: newQty,
+        reason: reason,
+        worker: worker,
+        txId: txId
+    }).catch(err => {
+        showToast(formatBusinessErrorMsg(err), 'error');
+    });
+}
+
+function confirmDeleteItem() {
+    if (isCrudSubmitting || !isCrudModalOpen()) return;
+
+    const itemId = document.getElementById('crud-item-id').value.trim();
+    const idx = whState.items.findIndex(it => it.itemId === itemId);
+    if (idx === -1) return;
+    const item = whState.items[idx];
 
     if (!window.confirm(`"${item.name}" 품목을 창고 목록에서 삭제할까요? (이력은 보존됩니다)`)) {
         return;
     }
 
-    try {
-        await submitDeleteItem(itemId, whState.currentWorker || '관리자');
-        delete whState.tray[itemId];
-        closeItemCrudModal();
-        if (typeof renderFloatingTrayBar === 'function') renderFloatingTrayBar();
-        if (typeof renderActiveView === 'function') renderActiveView();
-        showToast('품목이 삭제되었습니다.', 'info');
-    } catch (err) {
+    isCrudSubmitting = true;
+    setCrudButtonsDisabled(true);
+
+    const txId = generateId('DEL');
+    const worker = whState.currentWorker || '관리자';
+    const now = formatNowKST();
+
+    // 1. 낙관적 UI 즉시 반영
+    whState.items.splice(idx, 1);
+    delete whState.tray[itemId];
+    whState.logs.unshift({
+        txId: txId,
+        timestamp: now,
+        type: 'DELETE',
+        itemId: item.itemId,
+        itemName: item.name,
+        rack: item.rack,
+        floor: item.floor,
+        delta: -(Number(item.qty) || 0),
+        qtyBefore: Number(item.qty) || 0,
+        qtyAfter: 0,
+        unit: item.unit,
+        worker: worker,
+        reason: '품목 삭제',
+        plannedOutDate: item.plannedOutDate || ''
+    });
+
+    closeItemCrudModal();
+    if (typeof renderFloatingTrayBar === 'function') renderFloatingTrayBar();
+    if (typeof renderActiveView === 'function') renderActiveView();
+    showToast('품목이 삭제되었습니다.', 'info');
+
+    // 2. 백그라운드 서버 저장
+    submitDeleteItem(itemId, worker, txId).catch(err => {
         showToast(formatBusinessErrorMsg(err), 'error');
-    }
+    });
 }
 
 // [Module: history_dashboard.js]
 // ============================================================================
 // HITACHI Warehouse Manager - 검색, 전체 창고 맵 & 입출고 이력 (history_dashboard.js)
 // ============================================================================
+
+const undoInFlightIds = new Set();
 
 function setSearchFilter(filter) {
     whState.searchFilter = filter;
@@ -3117,7 +3397,6 @@ function renderSearchView() {
 
     const query = (document.getElementById('search-input')?.value || '').trim().toLowerCase();
     const filtered = whState.items.filter(item => {
-        if (whState.searchFilter === 'low' && !isLowStock(item)) return false;
         if (whState.searchFilter === 'planned' && !normalizeDateStr(item.plannedOutDate)) return false;
         if (!query) return true;
 
@@ -3143,14 +3422,11 @@ function renderSearchView() {
     }
 
     container.innerHTML = filtered.map(item => {
-        const low = isLowStock(item);
-        const qtyCls = Number(item.qty) === 0 ? 'text-red-600 dark:text-red-400' : (low ? 'text-amber-600 dark:text-amber-400' : 'text-text-main');
         return `
             <div class="bg-surface border border-border hover:border-primary rounded-2xl p-3.5 shadow-sm flex items-center justify-between gap-3 cursor-pointer transition-all" onclick="jumpToItemLocation('${escHtml(item.rack)}', ${Number(item.floor)})">
                 <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 mb-1">
                         <span class="px-2 py-0.5 rounded-md bg-primary text-white text-[10px] font-black">${escHtml(item.rack)}-${Number(item.floor)}</span>
-                        ${low ? '<span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10px] font-black">재고부족</span>' : ''}
                         ${renderPlannedDateBadge(item.plannedOutDate)}
                     </div>
                     <div class="text-sm font-black text-text-main truncate">${escHtml(item.name)}</div>
@@ -3158,7 +3434,7 @@ function renderSearchView() {
                 </div>
                 <div class="flex items-center gap-2 flex-shrink-0">
                     <div class="text-right">
-                        <div class="text-lg font-black qty-num ${qtyCls}">${Number(item.qty)}</div>
+                        <div class="text-lg font-black qty-num text-text-main">${Number(item.qty)}</div>
                         <div class="text-[10px] font-extrabold text-text-muted">${escHtml(item.unit)}</div>
                     </div>
                     <span class="material-symbols-outlined text-text-muted text-[20px]">chevron_right</span>
@@ -3202,7 +3478,7 @@ function renderOverviewView() {
 
     const totalKinds = whState.items.length;
     const totalQty = whState.items.reduce((acc, it) => acc + (Number(it.qty) || 0), 0);
-    const lowCount = whState.items.filter(isLowStock).length;
+    const plannedCount = whState.items.filter(it => Boolean(normalizeDateStr(it.plannedOutDate))).length;
     const soonCount = whState.items.filter(it => {
         const d = getDaysUntil(it.plannedOutDate);
         return d !== null && d <= 3;
@@ -3217,32 +3493,30 @@ function renderOverviewView() {
             <div class="text-[11px] font-bold text-text-muted">창고 총 수량</div>
             <div class="text-2xl font-black qty-num mt-0.5">${totalQty}<span class="text-xs font-bold text-text-muted ml-1">단위</span></div>
         </div>
-        <div class="dash-kpi cursor-pointer hover:border-amber-500" onclick="setOverviewFilter('low')">
-            <div class="text-[11px] font-bold text-text-muted">안전재고 부족</div>
-            <div class="text-2xl font-black qty-num mt-0.5 ${lowCount > 0 ? 'text-red-600 dark:text-red-400' : 'text-emerald-600'}">${lowCount}<span class="text-xs font-bold text-text-muted ml-1">종</span></div>
-        </div>
         <div class="dash-kpi cursor-pointer hover:border-primary" onclick="setOverviewFilter('planned')">
+            <div class="text-[11px] font-bold text-text-muted">출고 예정 등록</div>
+            <div class="text-2xl font-black qty-num mt-0.5 text-text-main">${plannedCount}<span class="text-xs font-bold text-text-muted ml-1">종</span></div>
+        </div>
+        <div class="dash-kpi cursor-pointer hover:border-amber-500" onclick="setOverviewFilter('planned')">
             <div class="text-[11px] font-bold text-text-muted">출고 임박 (D-3)</div>
             <div class="text-2xl font-black qty-num mt-0.5 ${soonCount > 0 ? 'text-amber-600 dark:text-amber-400' : 'text-text-main'}">${soonCount}<span class="text-xs font-bold text-text-muted ml-1">종</span></div>
         </div>
     `;
 
     const filteredItems = whState.items.filter(it => {
-        if (whState.overviewFilter === 'low') return isLowStock(it);
         if (whState.overviewFilter === 'planned') return Boolean(normalizeDateStr(it.plannedOutDate));
         return true;
     });
 
     if (whState.overviewDisplayMode === 'table') {
         const rowsHtml = filteredItems.map(it => {
-            const low = isLowStock(it);
             return `
                 <tr class="border-b border-border hover:bg-background/60">
                     <td class="px-3 py-2.5 font-black text-primary whitespace-nowrap">${escHtml(it.rack)}-${Number(it.floor)}</td>
                     <td class="px-3 py-2.5 font-bold text-text-main">${escHtml(it.name)}</td>
                     <td class="px-3 py-2.5 text-text-muted hidden md:table-cell">${escHtml(it.purpose || '')}</td>
                     <td class="px-3 py-2.5 whitespace-nowrap">${renderPlannedDateBadge(it.plannedOutDate) || '<span class="text-text-muted">-</span>'}</td>
-                    <td class="px-3 py-2.5 text-right font-black qty-num ${low ? 'text-red-600 dark:text-red-400' : ''}">${Number(it.qty)}</td>
+                    <td class="px-3 py-2.5 text-right font-black qty-num">${Number(it.qty)}</td>
                     <td class="px-3 py-2.5 text-xs font-bold text-text-muted">${escHtml(it.unit)}</td>
                     <td class="px-3 py-2.5 text-right">
                         <button type="button" onclick="openEditItemModal('${escHtml(it.itemId)}')" class="px-2 py-1 rounded-lg bg-background border border-border text-[11px] font-bold hover:border-primary">관리</button>
@@ -3272,26 +3546,25 @@ function renderOverviewView() {
         return;
     }
 
-    // 6랙 × 3단 전체 맵 모드
-    const floors = getOrderedFloors();
+    // 6랙 × 3단 전체 맵 모드 (각 랙의 물리 층 순서 반영)
     const gridHtml = RACKS.map(rack => {
         const rackItems = filteredItems.filter(it => it.rack === rack);
+        const floors = getOrderedFloorsForRack(rack);
         const shelvesHtml = floors.map(floor => {
             const floorItems = rackItems.filter(it => Number(it.floor) === floor);
             const listHtml = floorItems.length > 0
                 ? floorItems.map(it => {
-                    const low = isLowStock(it);
                     return `<div class="flex items-center justify-between gap-2 text-[11px] py-1 border-b border-border/60 last:border-b-0">
-                        <span class="truncate font-semibold ${low ? 'text-red-600 dark:text-red-400 font-bold' : 'text-text-main'}">${escHtml(it.name)}</span>
-                        <span class="flex-shrink-0 font-black qty-num ${low ? 'text-red-600 dark:text-red-400' : 'text-text-muted'}">${Number(it.qty)}${escHtml(it.unit)}</span>
+                        <span class="truncate font-semibold text-text-main">${escHtml(it.name)}</span>
+                        <span class="flex-shrink-0 font-black qty-num text-text-muted">${Number(it.qty)}${escHtml(it.unit)}</span>
                     </div>`;
                 }).join('')
-                : `<div class="text-[10.5px] text-text-muted py-1">해당 항목 없음</div>`;
+                : '<div class="text-[10.5px] text-text-muted py-1">해당 항목 없음</div>';
 
             return `
-                <div onclick="jumpToItemLocation('${rack}', ${floor})" class="p-2.5 rounded-xl bg-background border border-border hover:border-primary cursor-pointer transition-colors">
+                <div data-overview-shelf="${rack}-${floor}" onclick="jumpToItemLocation('${rack}', ${floor})" class="p-2.5 rounded-xl bg-background border border-border hover:border-primary cursor-pointer transition-colors">
                     <div class="flex items-center justify-between mb-1">
-                        <span class="text-[10px] font-black text-primary">${rack}-${floor}</span>
+                        <span class="text-[10px] font-black text-primary">${rack}-${floor} <span class="text-text-muted font-bold">(${escHtml(getFloorLabelText(floor, rack))})</span></span>
                         <span class="text-[10px] font-bold text-text-muted">${floorItems.length}종</span>
                     </div>
                     ${listHtml}
@@ -3300,7 +3573,7 @@ function renderOverviewView() {
         }).join('');
 
         return `
-            <div class="bg-surface border border-border rounded-2xl p-3 shadow-sm space-y-2">
+            <div data-overview-rack="${rack}" class="bg-surface border border-border rounded-2xl p-3 shadow-sm space-y-2">
                 <div class="flex items-center justify-between cursor-pointer" onclick="selectRack('${rack}'); switchView('rack');">
                     <span class="text-sm font-black text-text-main flex items-center gap-1.5">
                         <span class="w-6 h-6 rounded-lg bg-primary text-white text-xs font-black inline-flex items-center justify-center">${rack}</span>
@@ -3404,15 +3677,54 @@ function renderHistoryView() {
     }).join('');
 }
 
-async function undoSingleTx(txId) {
+function undoSingleTx(txId) {
+    if (undoInFlightIds.has(txId)) return;
     if (!window.confirm('이 거래를 되돌려 재고를 원복할까요?')) return;
-    try {
-        await submitUndoTransaction(txId, whState.currentWorker || '취소');
-        renderHistoryView();
-        showToast('거래가 취소되어 재고가 원복되었습니다.', 'success');
-    } catch (err) {
-        showToast(formatBusinessErrorMsg(err), 'error');
+
+    undoInFlightIds.add(txId);
+    const worker = whState.currentWorker || '취소';
+    const now = formatNowKST();
+    const undoId = 'UNDO_' + txId;
+
+    const origLog = whState.logs.find(l => l.txId === txId);
+    if (origLog && !whState.logs.some(l => l.txId === undoId)) {
+        const item = whState.items.find(it => it.itemId === origLog.itemId);
+        if (item) {
+            const compensate = -(Number(origLog.delta) || 0);
+            const before = Number(item.qty) || 0;
+            const after = Math.max(0, before + compensate);
+            item.qty = after;
+            item.updatedAt = now;
+            item.updatedBy = worker;
+
+            whState.logs.unshift({
+                txId: undoId,
+                timestamp: now,
+                type: compensate >= 0 ? 'IN' : 'OUT',
+                itemId: item.itemId,
+                itemName: item.name,
+                rack: item.rack,
+                floor: item.floor,
+                delta: after - before,
+                qtyBefore: before,
+                qtyAfter: after,
+                unit: item.unit,
+                worker: worker,
+                reason: `실행 취소 (${txId})`,
+                plannedOutDate: item.plannedOutDate || ''
+            });
+            renderHistoryView();
+            showToast('거래가 취소되어 재고가 원복되었습니다.', 'success');
+        }
     }
+
+    submitUndoTransaction(txId, worker)
+        .catch(err => {
+            showToast(formatBusinessErrorMsg(err), 'error');
+        })
+        .finally(() => {
+            undoInFlightIds.delete(txId);
+        });
 }
 
 // [Module: import_export.js]
@@ -3521,8 +3833,7 @@ function parseImportText(rawText) {
         const rawQty = colIdx.qty >= 0 ? String(cols[colIdx.qty] || '0').replace(/[^\d.-]/g, '') : '0';
         const qty = Math.max(0, Number(rawQty) || 0);
         const unit = (colIdx.unit >= 0 ? (cols[colIdx.unit] || '').trim() : '') || 'EA';
-        const rawMin = colIdx.minStock >= 0 ? String(cols[colIdx.minStock] || '0').replace(/[^\d]/g, '') : '';
-        const minStock = rawMin !== '' ? Math.max(0, Number(rawMin) || 0) : 1;
+        const minStock = 0;
 
         rows.push({
             rack, floor, name, purpose, plannedOutDate, qty, unit, minStock
@@ -3657,7 +3968,7 @@ function triggerCsvDownload(filename, headers, rows) {
 
 function exportInventoryCsv() {
     const today = new Date().toISOString().slice(0, 10);
-    const headers = ['No', '선반', '층', '품목명', '용도', '출고 예정일', '수량', '단위', '안전재고', '최근수정일', '수정자'];
+    const headers = ['No', '선반', '층', '품목명', '용도', '출고 예정일', '수량', '단위', '최근수정일', '수정자'];
     const rows = whState.items.map((it, idx) => [
         idx + 1,
         it.rack,
@@ -3667,7 +3978,6 @@ function exportInventoryCsv() {
         it.plannedOutDate || '',
         Number(it.qty) || 0,
         it.unit || 'EA',
-        Number(it.minStock) || 0,
         it.updatedAt || '',
         it.updatedBy || ''
     ]);
